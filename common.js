@@ -11,7 +11,7 @@
   'use strict';
   if (window.ADK_COMMON) return;
 
-  var VERSION = '2026-12-27e';
+  var VERSION = '2026-12-27f';
   var FEATURES = {};
 
   /* 문의 안내창: 들어온 뒤 4초에 작은 안내창을 열고 10초 뒤 버튼으로 접습니다.
@@ -117,6 +117,7 @@
     var GRID = '.le2 ul.grid, ul.iw-shop-grid';
     var CSS =
       '.le2 .grid,.iw-shop-grid{gap:64px 32px!important}' +
+      '.iw-shop-grid{margin-top:52px!important}' +
       '.le2 .card .ph,.iw-shop-media{border-radius:14px!important;overflow:hidden;box-shadow:0 1px 2px rgba(20,38,30,.05),0 34px 60px -34px rgb(var(--dish,20 38 30)/.55);transition:box-shadow .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}' +
       '.le2 .card,.iw-shop-card{transition:opacity .6s ease}' +
       '.adk-on>li:not(.adk-me){opacity:.62}' +
@@ -134,7 +135,7 @@
       '.le2 .card .sm{display:block!important;font-size:14.5px!important;color:#5f6b65!important;margin-top:6px!important}' +
       '.le2 .card .pr{margin-top:12px!important;font-size:16px}' +
       '.le2 h3{transition:color .9s ease}' +
-      '@media(max-width:768px){.le2 .grid,.iw-shop-grid{gap:36px 14px!important}.le2 .card .ph,.iw-shop-media{border-radius:12px!important}.le2 .card .info,.iw-shop-body{padding-top:15px!important}.le2 .card .nm,.iw-shop-body .iw-shop-product-name{font-size:15.5px!important}.le2 .card .sm,.iw-shop-body .iw-shop-product-summary{font-size:13px!important}.le2 .card .pr{font-size:14.5px;margin-top:9px!important}.adk-on>li:not(.adk-me){opacity:.8}}' +
+      '@media(max-width:768px){.iw-shop-grid{margin-top:28px!important}.le2 .grid,.iw-shop-grid{gap:36px 14px!important}.le2 .card .ph,.iw-shop-media{border-radius:12px!important}.le2 .card .info,.iw-shop-body{padding-top:15px!important}.le2 .card .nm,.iw-shop-body .iw-shop-product-name{font-size:15.5px!important}.le2 .card .sm,.iw-shop-body .iw-shop-product-summary{font-size:13px!important}.le2 .card .pr{font-size:14.5px;margin-top:9px!important}.adk-on>li:not(.adk-me){opacity:.8}}' +
       '@media(prefers-reduced-motion:reduce){.le2 *,.iw-shop-grid *{transition:none!important}.adk-me .ph,.adk-me .iw-shop-media{transform:none!important}}';
     var touch = window.matchMedia('(hover: none)').matches;
 
