@@ -11,7 +11,7 @@
   'use strict';
   if (window.ADK_COMMON) return;
 
-  var VERSION = '2026-12-27d';
+  var VERSION = '2026-12-27e';
   var FEATURES = {};
 
   /* 문의 안내창: 들어온 뒤 4초에 작은 안내창을 열고 10초 뒤 버튼으로 접습니다.
@@ -127,7 +127,8 @@
       '.iw-shop-body,.iw-shop-body .iw-card-info-link,.iw-shop-body .iw-card-names,.iw-shop-body .iw-card-price{align-items:flex-start!important}' +
       '.iw-shop-body{padding:22px 2px 0!important}' +
       '.iw-shop-body .iw-shop-product-name{font-size:18px!important;font-weight:700!important;letter-spacing:-.02em;color:#17211c}' +
-      '.iw-shop-body .iw-shop-product-summary{display:block!important;font-size:14.5px!important;color:#5f6b65!important}' +
+      '.iw-shop-card .iw-shop-product-badges{justify-content:flex-start!important}' +
+      '.iw-shop-body .iw-shop-product-summary{display:block!important;max-height:none!important;font-size:14.5px!important;color:#5f6b65!important}' +
       '.le2 .card .info{padding:22px 2px 0!important}' +
       '.le2 .card .nm{font-size:18px!important;font-weight:700!important;letter-spacing:-.02em;color:#17211c}' +
       '.le2 .card .sm{display:block!important;font-size:14.5px!important;color:#5f6b65!important;margin-top:6px!important}' +
