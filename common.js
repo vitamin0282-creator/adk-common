@@ -11,7 +11,7 @@
   'use strict';
   if (window.ADK_COMMON) return;
 
-  var VERSION = '2026-12-27b';
+  var VERSION = '2026-12-27c';
   var FEATURES = {};
 
   /* 문의 안내창: 들어온 뒤 4초에 작은 안내창을 열고 10초 뒤 버튼으로 접습니다.
@@ -109,6 +109,115 @@
       void btn.offsetWidth;
       btn.classList.add('nudge');
     }, 15000);
+  } };
+
+  /* 린데이 상품 목록: 둥근 모서리와 옅은 그림자를 주고, 고른 음식의 색으로 배경과 큰 제목이 물듭니다.
+   * PC는 마우스를 올린 상품, 터치 화면은 가운데에 온 상품을 따릅니다. 색은 상품 사진의 윗부분에서 읽습니다. */
+  FEATURES.dishColor = { only: ['mail20816'], run: function () {
+    var GRID = '.le2 ul.grid, ul.iw-shop-grid';
+    var CSS =
+      '.le2 .grid,.iw-shop-grid{gap:64px 32px!important}' +
+      '.le2 .card .ph,.iw-shop-media{border-radius:14px!important;overflow:hidden;box-shadow:0 1px 2px rgba(20,38,30,.05),0 34px 60px -34px rgb(var(--dish,20 38 30)/.55);transition:box-shadow .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}' +
+      '.le2 .card,.iw-shop-card{transition:opacity .6s ease}' +
+      '.adk-on>li:not(.adk-me){opacity:.62}' +
+      '.le2 .adk-me .ph,.adk-me .iw-shop-media{transform:translateY(-6px);box-shadow:0 1px 2px rgba(20,38,30,.05),0 48px 70px -34px rgb(var(--dish,20 38 30)/.75)}' +
+      '.le2 .card .ph img,.iw-shop-card .iw-shop-thumbnail{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)!important}' +
+      '.le2 .adk-me .ph img,.adk-me .iw-shop-thumbnail{transform:scale(1.035)!important}' +
+      '.le2 .card .info,.iw-shop-body,.iw-shop-body *{text-align:left!important;justify-content:flex-start!important}' +
+      '.le2 .card .info{padding:22px 2px 0!important}' +
+      '.le2 .card .nm{font-size:18px!important;font-weight:700!important;letter-spacing:-.02em;color:#17211c}' +
+      '.le2 .card .sm{display:block!important;font-size:14.5px!important;color:#5f6b65!important;margin-top:6px!important}' +
+      '.le2 .card .pr{margin-top:12px!important;font-size:16px}' +
+      '.le2 h3{transition:color .9s ease}' +
+      '@media(max-width:768px){.le2 .grid,.iw-shop-grid{gap:36px 14px!important}.le2 .card .ph,.iw-shop-media{border-radius:12px!important}.le2 .card .info{padding-top:15px!important}.le2 .card .nm{font-size:15.5px!important}.le2 .card .sm{font-size:13px!important}.le2 .card .pr{font-size:14.5px;margin-top:9px!important}.adk-on>li:not(.adk-me){opacity:.8}}' +
+      '@media(prefers-reduced-motion:reduce){.le2 *,.iw-shop-grid *{transition:none!important}.adk-me .ph,.adk-me .iw-shop-media{transform:none!important}}';
+    var touch = window.matchMedia('(hover: none)').matches;
+
+    function parent(e) { return e.parentElement || (e.getRootNode() && e.getRootNode().host) || null; }
+    function rgb(c, fn) { return 'rgb(' + c.map(function (v) { return Math.round(fn(v)); }).join(',') + ')'; }
+
+    // 사진 윗부분의 평균색
+    function readColor(card) {
+      var img = card.querySelector('img');
+      if (!img || !img.src) return;
+      fetch(img.src.split('?')[0] + '?w=80').then(function (r) { return r.blob(); }).then(createImageBitmap).then(function (bmp) {
+        var cv = document.createElement('canvas'), x, d, s = [0, 0, 0];
+        cv.width = cv.height = 20;
+        x = cv.getContext('2d');
+        x.drawImage(bmp, 0, 0, 20, 20);
+        d = x.getImageData(0, 0, 20, 3).data;
+        for (var i = 0; i < 60; i++) for (var k = 0; k < 3; k++) s[k] += d[i * 4 + k] / 60;
+        card.adkColor = s.map(Math.round);
+        card.style.setProperty('--dish', card.adkColor.join(' '));
+      }).catch(function () {});
+    }
+
+    function setup(grid, root) {
+      var node = grid, bg = null, now = null;
+      while (node && !bg) { node = parent(node); if (node) bg = node.querySelector('._section_bg_color'); }
+      var head = root.querySelector('.le2 h3');
+      if (bg) bg.style.transition = 'background-color .9s ease';
+
+      function pick(card) {
+        if (card === now || (card && !card.adkColor)) return;
+        now = card;
+        [].forEach.call(grid.children, function (c) { c.classList.toggle('adk-me', c === card); });
+        grid.classList.toggle('adk-on', !!card);
+        if (!card) {
+          if (bg) bg.style.removeProperty('background-color');
+          if (head) head.style.removeProperty('color');
+          return;
+        }
+        if (bg) bg.style.setProperty('background-color', rgb(card.adkColor, function (v) { return 255 - (255 - v) * .17; }), 'important');
+        if (head) head.style.setProperty('color', rgb(card.adkColor, function (v) { return v * .62; }), 'important');
+      }
+
+      function prepare() {
+        [].forEach.call(grid.children, function (c) {
+          if (c.adkReady || !c.querySelector('img')) return;
+          c.adkReady = true;
+          var name = c.querySelector('.nm');
+          if (name) name.textContent = name.textContent.replace(/^\s*\[[^\]]+\]\s*/, '');
+          readColor(c);
+          if (!touch) c.addEventListener('mouseenter', function () { pick(c); });
+        });
+      }
+      prepare();
+      // 분류를 바꾸거나 더보기를 눌러 상품이 새로 그려질 때
+      new MutationObserver(prepare).observe(grid, { childList: true });
+      if (!touch) { grid.addEventListener('mouseleave', function () { pick(null); }); return; }
+
+      var wait = false;
+      window.addEventListener('scroll', function () {
+        if (wait) return;
+        wait = true;
+        requestAnimationFrame(function () {
+          wait = false;
+          var mid = window.innerHeight * .45, r = grid.getBoundingClientRect(), best = null, min = 1e9;
+          if (r.top > mid || r.bottom < mid) return pick(null);
+          [].forEach.call(grid.children, function (c) {
+            var b = c.getBoundingClientRect(), d = Math.abs((b.top + b.bottom) / 2 - mid) + (c === now ? -8 : 0);
+            if (b.height && d < min) { min = d; best = c; }
+          });
+          pick(best);
+        });
+      }, { passive: true });
+    }
+
+    function scan(root) {
+      [].forEach.call(root.querySelectorAll(GRID), function (g) {
+        if (g.adkGrid || !g.children.length) return;
+        g.adkGrid = true;
+        var st = document.createElement('style');
+        st.textContent = CSS;
+        (root === document ? document.head : root).appendChild(st);
+        setup(g, root);
+      });
+      [].forEach.call(root.querySelectorAll('*'), function (e) { if (e.shadowRoot) scan(e.shadowRoot); });
+    }
+    // 상품 위젯은 늦게 그려져서 잠시 동안 다시 찾습니다.
+    var left = 16, timer = setInterval(function () { scan(document); if (--left < 1) clearInterval(timer); }, 500);
+    scan(document);
   } };
 
   var site = location.hostname.split('.')[0];
