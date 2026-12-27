@@ -1,6 +1,7 @@
 /* 디자인천사 샘플 사이트 공통 기능
  * 이 파일을 고치면 연결 코드(ADK-COMMON)가 들어 있는 모든 샘플에 함께 반영됩니다. (약 10~20분)
  * 문의하기 버튼과 최근 본 상품은 각 사이트의 Footer Code 안에 이미 들어 있습니다. 여기서 다시 만들지 마세요.
+ * 문의하기 버튼의 글자·크기·위치와 자동 안내창은 아래 inquiry 에서 바꿉니다.
  *
  * 새 기능은 FEATURES 에 추가합니다.
  *   이름: { only: ['mail53595'], run: function (site) { ... } }
@@ -10,12 +11,12 @@
   'use strict';
   if (window.ADK_COMMON) return;
 
-  var VERSION = '2026-12-27';
+  var VERSION = '2026-12-27b';
   var FEATURES = {};
 
   /* 문의 안내창: 들어온 뒤 4초에 작은 안내창을 열고 10초 뒤 버튼으로 접습니다.
    * 페이지를 절반 넘게 내린 방문자에게 한 번 더 보여 주고, 방문자가 닫으면 그날은 다시 열지 않습니다. */
-  FEATURES.inquiry = { only: ['mail63120'], run: function () {
+  FEATURES.inquiry = { run: function () {
     var root = document.querySelector('.adk');
     var box = root && root.querySelector('.adk-fl');
     var btn = root && root.querySelector('.adk-bt');
