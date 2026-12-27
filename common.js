@@ -11,7 +11,7 @@
   'use strict';
   if (window.ADK_COMMON) return;
 
-  var VERSION = '2026-12-27c';
+  var VERSION = '2026-12-27d';
   var FEATURES = {};
 
   /* 문의 안내창: 들어온 뒤 4초에 작은 안내창을 열고 10초 뒤 버튼으로 접습니다.
@@ -123,13 +123,17 @@
       '.le2 .adk-me .ph,.adk-me .iw-shop-media{transform:translateY(-6px);box-shadow:0 1px 2px rgba(20,38,30,.05),0 48px 70px -34px rgb(var(--dish,20 38 30)/.75)}' +
       '.le2 .card .ph img,.iw-shop-card .iw-shop-thumbnail{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)!important}' +
       '.le2 .adk-me .ph img,.adk-me .iw-shop-thumbnail{transform:scale(1.035)!important}' +
-      '.le2 .card .info,.iw-shop-body,.iw-shop-body *{text-align:left!important;justify-content:flex-start!important}' +
+      '.le2 .card .info,.le2 .card .pr,.iw-shop-body,.iw-shop-body *{text-align:left!important;justify-content:flex-start!important}' +
+      '.iw-shop-body,.iw-shop-body .iw-card-info-link,.iw-shop-body .iw-card-names,.iw-shop-body .iw-card-price{align-items:flex-start!important}' +
+      '.iw-shop-body{padding:22px 2px 0!important}' +
+      '.iw-shop-body .iw-shop-product-name{font-size:18px!important;font-weight:700!important;letter-spacing:-.02em;color:#17211c}' +
+      '.iw-shop-body .iw-shop-product-summary{display:block!important;font-size:14.5px!important;color:#5f6b65!important}' +
       '.le2 .card .info{padding:22px 2px 0!important}' +
       '.le2 .card .nm{font-size:18px!important;font-weight:700!important;letter-spacing:-.02em;color:#17211c}' +
       '.le2 .card .sm{display:block!important;font-size:14.5px!important;color:#5f6b65!important;margin-top:6px!important}' +
       '.le2 .card .pr{margin-top:12px!important;font-size:16px}' +
       '.le2 h3{transition:color .9s ease}' +
-      '@media(max-width:768px){.le2 .grid,.iw-shop-grid{gap:36px 14px!important}.le2 .card .ph,.iw-shop-media{border-radius:12px!important}.le2 .card .info{padding-top:15px!important}.le2 .card .nm{font-size:15.5px!important}.le2 .card .sm{font-size:13px!important}.le2 .card .pr{font-size:14.5px;margin-top:9px!important}.adk-on>li:not(.adk-me){opacity:.8}}' +
+      '@media(max-width:768px){.le2 .grid,.iw-shop-grid{gap:36px 14px!important}.le2 .card .ph,.iw-shop-media{border-radius:12px!important}.le2 .card .info,.iw-shop-body{padding-top:15px!important}.le2 .card .nm,.iw-shop-body .iw-shop-product-name{font-size:15.5px!important}.le2 .card .sm,.iw-shop-body .iw-shop-product-summary{font-size:13px!important}.le2 .card .pr{font-size:14.5px;margin-top:9px!important}.adk-on>li:not(.adk-me){opacity:.8}}' +
       '@media(prefers-reduced-motion:reduce){.le2 *,.iw-shop-grid *{transition:none!important}.adk-me .ph,.adk-me .iw-shop-media{transform:none!important}}';
     var touch = window.matchMedia('(hover: none)').matches;
 
@@ -176,7 +180,7 @@
         [].forEach.call(grid.children, function (c) {
           if (c.adkReady || !c.querySelector('img')) return;
           c.adkReady = true;
-          var name = c.querySelector('.nm');
+          var name = c.querySelector('.nm, .iw-shop-product-name');
           if (name) name.textContent = name.textContent.replace(/^\s*\[[^\]]+\]\s*/, '');
           readColor(c);
           if (!touch) c.addEventListener('mouseenter', function () { pick(c); });
