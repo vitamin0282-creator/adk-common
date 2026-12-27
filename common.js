@@ -22,12 +22,12 @@
     if (!box || !btn || root.querySelector('.adk-au')) return;
 
     var LABEL = '이런 홈페이지 제작 문의';
-    var OPEN_AFTER = 4000, FOLD_AFTER = 10000;
+    var OPEN_AFTER = 4000, FOLD_AFTER = 10000, REST = 20000;
 
     var css = document.createElement('style');
     css.textContent =
       '.adk .adk-fl{bottom:140px}' +
-      '.adk .adk-bt{height:58px;padding:0 26px 0 21px;font-size:16.5px}' +
+      '.adk .adk-bt{height:58px;padding:0 26px 0 21px;font-size:16.5px;font-weight:800!important}' +
       '.adk .adk-bt.nudge{animation:adknudge .9s ease}' +
       '@keyframes adknudge{0%,100%{transform:none}25%{transform:translateY(-7px)}50%{transform:none}70%{transform:translateY(-3px)}}' +
       '.adk .adk-au{display:none;position:relative;width:324px;max-width:calc(100vw - 28px);padding:20px 18px 18px;background:var(--pn);color:var(--pt);border-radius:calc(var(--r) + 4px);box-shadow:0 24px 60px -18px rgba(0,0,0,.5)}' +
@@ -69,9 +69,9 @@
 
     var now = new Date();
     var today = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-    var holding = false, timer;
+    var holding = false, foldedAt = 0, timer;
 
-    function fold() { clearTimeout(timer); root.classList.remove('au'); }
+    function fold() { clearTimeout(timer); foldedAt = Date.now(); root.classList.remove('au'); }
     function wait() { clearTimeout(timer); if (!holding) timer = setTimeout(fold, FOLD_AFTER); }
     function stop() { set('localStorage', 'adkInquiryClosed', today); fold(); }
     function busy() {
@@ -99,7 +99,7 @@
 
     window.addEventListener('scroll', function () {
       var room = document.documentElement.scrollHeight - window.innerHeight;
-      if (room > 600 && window.pageYOffset > room / 2 && get('sessionStorage', 'adkInquiryFirst')) open('adkInquirySecond');
+      if (Date.now() - foldedAt > REST && room > 600 && window.pageYOffset > room / 2 && get('sessionStorage', 'adkInquiryFirst')) open('adkInquirySecond');
     }, { passive: true });
 
     setInterval(function () {
