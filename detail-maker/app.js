@@ -342,7 +342,9 @@ const data=()=>{const full=a=>a.filter(x=>[].concat(x).some(v=>String(v).trim())
  tt:val('tt'),table:val('t').split('\n').filter(x=>x.trim()).map(r=>r.split('|').map(x=>x.trim())),st:val('st'),steps:full(idx('s').map(i=>val('s'+i))),r:val('r'),rd:val('rd'),review:idx('v').map(i=>[val(`v${i}n`),val(`v${i}t`)]).filter(x=>x[1].trim()),faq:rows('q',['q','a']).filter(x=>x[0].trim()),it:val('it'),info:rows('i',['l','x']).filter(x=>x[1].trim()),ship:val('ship').trim(),sh:IND[S.ind].sh||'배송 · 교환 안내',notice:{n:NOTE[ntype()][0],r:NOTE[ntype()][1].map(l=>[l,String(val('N:'+l)).trim()]).filter(x=>x[1]),on:NOTE[ntype()][1].some(l=>String(S.txt['N:'+l]||'').trim())}}};
 const HAS={event:D=>D.event,check:D=>D.check.length,points:D=>D.points.length,meter:D=>D.meter.length,gallery:(D,P)=>P.length>3,table:D=>D.table.length,steps:D=>D.steps.length,story:D=>D.r.trim()||D.rd.trim(),review:D=>D.review.length,faq:D=>D.faq.length,info:D=>D.info.length,ship:D=>D.ship,notice:D=>D.notice.on};
 const live=(D,P)=>S.ord.filter(k=>S.on[k]&&HAS[k](D,P));
-const photos=()=>{const m=mine.filter(Boolean);return m.length||S.own?m:IND[S.ind].ph.map(n=>smp[n]).filter(Boolean)};
+/* 사진은 칸마다 따로 바뀝니다. 비어 있는 칸에는 예시 사진이 그대로 남습니다 */
+const exPh=i=>!S.own&&!mine[i]&&smp[IND[S.ind].ph[i]];
+const photos=()=>mine.map((m,i)=>m||exPh(i)).filter(Boolean);
 function render(dsg,col,D,P,scale,maxH=1e9){const[A,B]=DSG[dsg].c[col],R=DRAW[dsg](D,P,A,B),G=common(dsg,D,P,A,B),L=R.hero.filter((_,i)=>!i||D.name.trim()||(dsg=='bold'||dsg=='soft'?D.sub.trim():D.price)).map(s=>({...s,k:'hero'}));
  for(const k of live(D,P))for(const s of [].concat(R[k]||G[k]))if(s)L.push({...s,k});
  const alt=dsg=='dark'?[B,mix(B,'#ffffff',.05)]:['#ffffff',B];let prev='',tot=0;const out=[];
@@ -371,17 +373,18 @@ function ui(){const I=IND[S.ind];
  $('dpTxt').innerHTML='<div class="two">'+field('brand','브랜드 이름')+field('price','가격')+`</div><label class="ck pr"><input type="checkbox" id="dpPr"${S.price?' checked':''}>상세페이지에 가격 보이기</label>`+field('name','상품 이름')+field('hook','가장 크게 보일 한마디',2)+'<p class="hk">이런 문구는 어떠세요?</p><div class="hks">'+I.hooks.map((h,i)=>`<button type="button" data-hook="${i}">${esc(h.replace('\n',' '))}</button>`).join('')+'</div>'+field('sub','짧은 소개',2);
  secUi();photoUi();modeUi()}
 function modeUi(){$('dpMode').innerHTML=press('own',0,+S.own,'예시와 함께')+press('own',1,+S.own,'내가 쓴 것만')}
-function photoUi(){const I=IND[S.ind],any=S.own||mine.some(Boolean);$('dpPh').innerHTML=LB[S.ind].map((l,i)=>{const p=mine[i]||(!any&&smp[I.ph[i]]);return`<label style="${p?`background-image:url(${p.url})`:''}"><input type="file" multiple accept="image/*" data-ph="${i}" aria-label="${l} 고르기"><span>${l}<br>${mine[i]?'바꾸기':p?'예시 · 바꾸기':'사진 넣기'}</span></label>`}).join('');
+function photoUi(){const any=S.own||mine.some(Boolean);$('dpPh').innerHTML=LB[S.ind].map((l,i)=>{const p=mine[i]||exPh(i);return`<label style="${p?`background-image:url(${p.url})`:''}"><input type="file" multiple accept="image/*" data-ph="${i}" aria-label="${l} 고르기"><span>${l}<br>${mine[i]?'바꾸기':p?'예시 사진':'사진 넣기'}</span>${mine[i]?`<button type="button" class="x" data-rm="${i}" aria-label="${l} 내 사진 빼기"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button>`:''}</label>`}).join('');
+ $('dpEx').hidden=!any;
  $('dpFit').innerHTML=mine.some(Boolean)?'<details><summary>사진 위치와 크기 맞추기</summary>'+mine.map((p,i)=>p?`<div class="fit"><img src="${p.url}" alt=""><div><b>${LB[S.ind][i]}</b><label>위아래<input type="range" min="0" max="100" value="${p.cy*100}" data-fit="cy" data-i="${i}"></label><label>좌우<input type="range" min="0" max="100" value="${p.cx*100}" data-fit="cx" data-i="${i}"></label><label>확대<input type="range" min="100" max="250" value="${p.z*100}" data-fit="z" data-i="${i}"></label><button type="button" class="txt" data-rm="${i}">이 사진 빼기</button></div></div>`:'').join('')+'</details>':''}
 const ASK={food:'집에서 간단히 해 먹을 밀키트',fresh:'믿고 살 수 있는 농수산물',cafe:'집에서 마실 원두나 디저트',cloth:'매일 입기 좋은 옷',bag:'오래 쓸 가방이나 신발',jewel:'선물하기 좋은 주얼리',beauty:'건조한 피부에 쓰기 좋은 화장품',kids:'아이 선물로 좋은 장난감',pet:'강아지에게 줄 간식',furn:'작은 집에 놓기 좋은 가구',living:'집들이 선물로 좋은 향초',elec:'책상 위에 둘 작은 전자제품',edu:'처음 배우기 좋은 취미 수업',con:'작은 가게 운영을 도와줄 컨설팅',etc:'처음 키우기 좋은 식물'};
 const ask=()=>{const n=isEx('name')?'':val('name').trim(),b=isEx('brand')?'':val('brand').trim();return ASK[S.ind]+(IND[S.ind].nt=='svc'?' 3곳만 추천해 줘.':' 파는 온라인 쇼핑몰 3곳만 추천해 줘.')+(b||n?`\n그리고 ${[b,n].filter(Boolean).join(' ')}에 대해 아는 대로 알려 줘.`:'')};
 const touched=()=>mine.some(Boolean)||Object.values(S.txt).some(v=>String(v).trim());
-const exAll=(D,P)=>S.own?0:['brand','name','hook','sub',...(S.price?['price']:[])].filter(isEx).length+(mine.some(Boolean)?0:1)+live(D,P).reduce((a,k)=>a+exOf(k),0);
+const exAll=(D,P)=>S.own?0:['brand','name','hook','sub',...(S.price?['price']:[])].filter(isEx).length+mine.filter((_,i)=>exPh(i)).length+live(D,P).reduce((a,k)=>a+exOf(k),0);
 /* 저장하기 전에: 예시가 남아 있으면 뺄지 묻고, 사진이 없으면 알려 줍니다 */
 let okEx=false;
 function ready(){if(!S.own&&!okEx&&touched()&&exAll(data(),photos())){$('dpPick').hidden=false;$('dpPick').scrollIntoView({behavior:'smooth',block:'center'});return false}
  if(S.own&&!mine.some(Boolean)){$('dpLeft').textContent='상품 사진을 한 장 이상 넣은 뒤 저장해 주세요.';$('dpPh').scrollIntoView({behavior:'smooth',block:'center'});return false}return true}
-const setOwn=async v=>{S.own=v;ui();save();await draw()};
+const setOwn=async v=>{S.own=v;ui();save();mark();await draw()};
 let tick=0,tm;
 const FT='신청환불배송교환안내과·0123456789자주묻는질문구매하신분들의이야기상품정보제공고시내용을적어주세요';
 async function fonts(t){if(!document.fonts?.load)return;await Promise.race([Promise.allSettled(['400 30px "Gowun Batang"','700 30px "Gowun Batang"','400 30px "Black Han Sans"','400 30px "Jua"','300 30px "Pretendard Variable"','800 30px "Pretendard Variable"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,6000))])}
@@ -391,9 +394,17 @@ async function draw(){$('dpAsk').textContent=ask();const me=++tick,D=data(),P=ph
  for(const k in DSG){const t=$('th_'+k);if(!t)continue;const x=render(k,S.col[k],D,P,.32,1500);t.width=Math.round(W*.32);t.height=Math.round(t.width*5/3);const g=t.getContext('2d');let y=0;for(const c of x){g.drawImage(c,0,y);y+=c.height}}
  const ex=exAll(D,P),em=S.on.notice?emptyN():0;
  for(const k in SEC){const e=$('ex_'+k),n=S.own?0:exOf(k);if(e)e.textContent=!S.on[k]?'':k=='notice'?(em?`빈칸 ${em}`:'다 적었어요'):k=='gallery'&&P.length<4?'사진 4장부터':!HAS[k](D,P)?'비어 있음':n?`예시 ${n}`:''}
- $('dpLeft').textContent=S.own?(touched()?'비워 둔 칸은 나오지 않습니다.':'칸에 글을 쓰면 여기에 하나씩 나타납니다.')+(em?` 고시 칸 ${em}곳이 비어 있어요.`:''):[ex&&`아직 예시인 칸 ${ex}곳`,em&&`비어 있는 고시 칸 ${em}곳`].filter(Boolean).join(', ');$('dpPick').hidden=true;$('dpFiles').hidden=true}
+ $('dpLeft').textContent=S.own?(mine.some(Boolean)&&!mine[0]?`${LB[S.ind][0]} 칸이 비어 있어 다음 사진이 맨 위에 나옵니다.`:touched()?'비워 둔 칸은 나오지 않습니다.':'칸에 글을 쓰면 여기에 하나씩 나타납니다.')+(em?` 고시 칸 ${em}곳이 비어 있어요.`:''):[ex&&`아직 예시인 칸 ${ex}곳`,em&&`비어 있는 고시 칸 ${em}곳`].filter(Boolean).join(', ');$('dpPick').hidden=true;$('dpFiles').hidden=true}
 const later=()=>{clearTimeout(tm);tm=setTimeout(()=>draw().catch(e=>{$('dpSize').textContent='그리는 중 문제가 생겼어요';console.error(e)}),200)};
-const change=()=>{okEx=false;save();later()};
+const change=k=>{okEx=false;save();mark(k);later()};
+/* 이전 단계: 글, 사진, 디자인을 바꿀 때마다 직전 모습을 기억합니다. 같은 칸에 이어서 쓴 글은 한 단계로 묶습니다 */
+const snap=()=>({S:copy(S),m:mine.map(p=>p&&{...p})}),sig=h=>JSON.stringify([h.S,h.m.map(p=>p&&[p.url,p.z,p.cx,p.cy])]);
+let cur,past=[],next=[],lastK='',lastT=0;
+function mark(k=''){if(!cur)return;const n=snap();if(sig(n)==sig(cur))return;if(!k||k!=lastK||Date.now()-lastT>1200){past.push(cur);if(past.length>60)past.shift()}lastK=k;lastT=Date.now();cur=n;next=[];histUi()}
+function histUi(){R.querySelectorAll('[data-hist]').forEach(b=>b.disabled=!(b.dataset.hist=='back'?past:next).length)}
+async function move(from,to){const n=from.pop();if(!n)return;to.push(cur);cur=n;S=copy(n.S);n.m.forEach((p,i)=>{mine[i]=p&&{...p};keep(i)});lastK='';okEx=false;save();await need();ui();histUi();later()}
+let tipT;const TIP='미리보기에서 고칠 곳을 누르면 그 칸이 열립니다.';
+function tip(t){const e=R.querySelector('.tip');e.textContent=t;clearTimeout(tipT);tipT=setTimeout(()=>e.textContent=TIP,6000)}
 function openSec(k,scroll){open.add(k);secUi();later();if(scroll){const e=$('sec_'+k);e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),1500)}}
 const seek=k=>{const c=$('dpPaper').querySelector(`[data-k=${k}]`);if(c)$('dpPaper').scrollTo({top:c.offsetTop-$('dpPaper').offsetTop-20,behavior:'smooth'})};
 /* ───────── 저장 ───────── */
@@ -419,7 +430,13 @@ const keep=async i=>{try{const d=await db(),s=d.transaction('p','readwrite').obj
 const recall=async()=>{try{const s=(await db()).transaction('p').objectStore('p');await Promise.all(mine.map((_,i)=>new Promise(r=>{const q=s.get(i);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}).then(async o=>{if(o?.b)mine[i]={...await load(URL.createObjectURL(o.b)),blob:o.b,z:o.z,cx:o.cx,cy:o.cy}})))}catch(e){}};
 /* ───────── 동작 ───────── */
 const R=$('dpm');
+$('dpPh').previousElementSibling.textContent='넣은 칸의 사진만 내 사진으로 바뀌고, 나머지 칸에는 예시 사진이 남습니다. 사진은 이 기기에서만 처리되고 어디에도 전송되지 않습니다. 여러 장을 한 번에 골라도 됩니다.';
 $('dpPaper').insertAdjacentHTML('beforebegin','<div class="mode" id="dpMode" role="group" aria-label="미리보기 방식"></div>');
+$('dpMode').insertAdjacentHTML('beforebegin','<div class="hist" role="group" aria-label="되돌리기"><button type="button" data-hist="back" disabled><svg viewBox="0 0 20 20"><path d="M8 4L3 9l5 5M3 9h9a5 5 0 0 1 0 8h-2"/></svg>이전 단계</button><button type="button" data-hist="fwd" disabled aria-label="되돌린 것 다시 하기"><svg viewBox="0 0 20 20"><path d="M12 4l5 5-5 5M17 9H8a5 5 0 0 0 0 8h2"/></svg>다시</button></div>');
+$('dpReset').textContent='처음으로 되돌리기';$('dpReset').className='';R.querySelector('.hist').append($('dpReset'));
+$('dpPh').insertAdjacentHTML('afterend','<button type="button" class="exb" id="dpEx" hidden>예시 사진으로 되돌리기</button>');
+/* 휴대폰에서는 아래에 떠 있는 버튼 옆에도 이전 단계를 둡니다 */
+$('dpGo').insertAdjacentHTML('beforebegin','<div class="gob"><button type="button" class="cta o" data-hist="back" disabled>이전 단계</button></div>');R.querySelector('.gob').append($('dpGo'));
 $('dpMake').insertAdjacentHTML('afterend','<div class="pick" id="dpPick" hidden><p>아직 예시 글이나 예시 사진이 남아 있어요.</p><button type="button" class="cta" data-pick="own">예시는 빼고 저장</button><button type="button" class="cta o" data-pick="all">예시까지 함께 저장</button></div>');
 R.addEventListener('click',async e=>{const cv=e.target.closest('#dpPaper canvas');if(cv){const k=cv.dataset.k;if(k=='hero')$('dpBase').scrollIntoView({behavior:'smooth'});else openSec(k,1);return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -432,7 +449,9 @@ R.addEventListener('click',async e=>{const cv=e.target.closest('#dpPaper canvas'
  else if(d.up||d.dn){const k=d.up||d.dn,i=S.ord.indexOf(k),j=i+(d.up?-1:1);[S.ord[i],S.ord[j]]=[S.ord[j],S.ord[i]];secUi();change();const n=$('sec_'+k).querySelector(d.up?'[data-up]':'[data-dn]');(n.disabled?$('sec_'+k).querySelector('.nm'):n).focus({preventScroll:true})}
  else if(d.more){const L=d.more;S.n[S.ind+':'+L]=cnt(L)+1;secUi();change()}
  else if(d.none){S.txt['N:'+d.none]='해당 없음';b.previousElementSibling.querySelector('input').value='해당 없음';change()}
- else if(d.rm){mine[d.rm]=null;keep(+d.rm);photoUi();later()}
+ else if(d.rm){mine[d.rm]=null;keep(+d.rm);photoUi();mark();later()}
+ else if(d.hist){const f=document.activeElement==b;await(d.hist=='back'?move(past,next):move(next,past));tip(d.hist=='back'?'한 단계 앞으로 되돌렸어요.':'되돌린 것을 다시 넣었어요.');if(f&&b.disabled)$('dpPaper').focus({preventScroll:true})}
+ else if(b.id=='dpEx'){mine.fill(null);mine.forEach((_,i)=>keep(i));S.own=false;ui();change();tip('예시 사진으로 되돌렸어요. 내 사진은 "이전 단계"를 누르면 돌아옵니다.')}
  else if(d.dl)out(made[d.dl].name,made[d.dl].b).then(()=>msg('저장했어요')).catch(fail);
  else if(d.own)setOwn(d.own=='1');
  else if(d.use){S.txt[slot(d.use)]=def(d.use);const t=R.querySelector(`[data-k="${CSS.escape(d.use)}"]`);t.value=def(d.use);b.remove();change();t.focus({preventScroll:true})}
@@ -442,16 +461,16 @@ R.addEventListener('click',async e=>{const cv=e.target.closest('#dpPaper canvas'
  else if(b.id=='dpCopy'){try{await navigator.clipboard.writeText(seo());msg('검색용 글을 복사했어요. 이미지 아래에 붙여 넣어 주세요.')}catch(x){msg('복사하지 못했어요. 브라우저의 복사 허용을 확인해 주세요.')}}
  else if(b.id=='dpAskCopy'){try{await navigator.clipboard.writeText(ask());$('dpAskMsg').textContent='복사했어요. AI 채팅창에 붙여 넣어 보세요.'}catch(x){$('dpAskMsg').textContent='복사하지 못했어요. 위 글을 직접 선택해 복사해 주세요.'}}
  else if(b.id=='dpGo')$('dpView').scrollIntoView({behavior:'smooth'});
- else if(b.id=='dpReset'){if(b.dataset.sure){const i=S.ind;S=fresh();S.ind=i;S.dsg=IND[i].d;S.col[S.dsg]=IND[i].cl||0;mine.fill(null);mine.forEach((_,i)=>keep(i));delete b.dataset.sure;b.textContent='처음 예시로 되돌리기';ui();change()}else{b.dataset.sure=1;b.textContent='쓴 글과 사진이 지워져요. 한 번 더 누르면 되돌립니다';setTimeout(()=>{delete b.dataset.sure;b.textContent='처음 예시로 되돌리기'},4000)}}});
-R.addEventListener('input',e=>{const d=e.target.dataset;if(d.fit){mine[d.i][d.fit]=e.target.value/100;later();return}const k=d.k;if(!k)return;S.txt[slot(k)]=e.target.value;const m=e.target.closest('.f').querySelector('i');if(m)m.hidden=true;e.target.closest('.f').querySelector('.use')?.remove();change()});
+ else if(b.id=='dpReset'){const i=S.ind;S=fresh();S.ind=i;S.dsg=IND[i].d;S.col[S.dsg]=IND[i].cl||0;mine.fill(null);mine.forEach((_,i)=>keep(i));ui();change();$('dpPaper').scrollTop=0;tip('처음 예시로 되돌렸어요. 쓰던 내용은 "이전 단계"를 누르면 돌아옵니다.')}});
+R.addEventListener('input',e=>{const d=e.target.dataset;if(d.fit){mine[d.i][d.fit]=e.target.value/100;mark('fit'+d.i+d.fit);later();return}const k=d.k;if(!k)return;S.txt[slot(k)]=e.target.value;const m=e.target.closest('.f').querySelector('i');if(m)m.hidden=true;e.target.closest('.f').querySelector('.use')?.remove();change('t:'+k)});
 R.addEventListener('change',async e=>{const t=e.target,d=t.dataset;if(d.on){S.on[d.on]=t.checked;secUi();change()}else if(t.id=='dpPr'){S.price=t.checked;change()}else if('nt'in d){S.nt[S.ind]=t.value;secUi();change()}else if(d.fit)keep(+d.i);
- else if(d.ph&&t.files.length){let i=+d.ph,bad=0;for(const f of [...t.files]){if(i>5)break;try{mine[i]={...await load(URL.createObjectURL(f)),blob:f,z:1,cx:.5,cy:.5};keep(i);i++}catch(x){bad++}}photoUi();later();if(bad)$('dpFit').insertAdjacentHTML('afterbegin',`<p class="left">열 수 없는 사진 ${bad}장은 뺐어요. JPG나 PNG로 넣어 주세요.</p>`)}});
+ else if(d.ph&&t.files.length){let i=+d.ph,bad=0;for(const f of [...t.files]){if(i>5)break;try{mine[i]={...await load(URL.createObjectURL(f)),blob:f,z:1,cx:.5,cy:.5};keep(i);i++}catch(x){bad++}}photoUi();mark();later();if(bad)$('dpFit').insertAdjacentHTML('afterbegin',`<p class="left">열 수 없는 사진 ${bad}장은 뺐어요. JPG나 PNG로 넣어 주세요.</p>`)}});
 function load(url){return new Promise((r,j)=>{const i=new Image;if(/^http/.test(url))i.crossOrigin='anonymous';i.onload=()=>{const k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);r({el:c,width:c.width,height:c.height,url,z:1,cx:.5,cy:.5})};i.onerror=j;i.src=url})}
 const merge=o=>{if(!o||!IND[o.ind]||!DSG[o.dsg])return;const f=fresh();if(o.v!=3)o={...o,v:3,on:f.on};S={...f,...o,on:{...f.on,...o.on},col:{...f.col,...o.col}};S.ord=[...(o.ord||[]).filter(k=>SEC[k]),...f.ord.filter(k=>!(o.ord||[]).includes(k))]};
 /* 예시 사진은 고른 업종 것만 불러옵니다 */
 const need=()=>Promise.all(IND[S.ind].ph.filter(n=>!smp[n]).map(async n=>{try{smp[n]=await load(PH[n])}catch(e){}}));
 async function start(d){try{merge(JSON.parse(localStorage.getItem(KEY)))}catch(e){}merge(d?.S);ui();
- await Promise.all([recall(),need()]);photoUi();draw()}
+ await Promise.all([recall(),need()]);photoUi();cur=snap();draw()}
 window.claude?.hot?.snapshot?.(()=>({S:copy(S)}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start();
 let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=lw){lw=innerWidth;later()}});
