@@ -173,25 +173,28 @@ const PH={"amp1": "https://vitamin0282-creator.github.io/adk-common/detail-maker
 /* ───────── 상태 ───────── */
 const $=i=>document.getElementById(i),KEY='dpm2',copy=o=>JSON.parse(JSON.stringify(o));
 const SEC={event:'혜택 안내',check:'이런 분께',points:'상품의 장점',meter:'한눈에 보는 정도',gallery:'사진 더 보기',table:'표',steps:'사용 방법',story:'브랜드 이야기',review:'실제 구매평',faq:'자주 묻는 질문',info:'구매 전 확인',ship:'배송 · 교환',notice:'상품정보 제공 고시'};
-const LEN={s:['짧게',['points','info','ship','notice']],m:['보통',['check','points','meter','steps','info','faq','ship','notice']],l:['자세히',['check','points','meter','gallery','table','steps','story','faq','info','ship','notice']]};
-const HELP={event:'할인이나 사은품이 있을 때만 켜세요. 첫 줄이 크게 나옵니다.',gallery:'사진을 네 장 이상 넣으면 네 번째 사진부터 여기에 나옵니다.',table:'한 줄이 표의 한 줄입니다. 칸은 | 로 나눕니다. 첫 줄은 제목 줄입니다.',review:'실제로 받은 구매평만 적어 주세요. 비워 두면 나오지 않습니다.',notice:'인터넷에서 상품을 팔 때 알려야 하는 정보입니다. 해당하지 않는 칸은 "해당 없음"을 누르세요. 상품에 맞는 항목인지는 판매 전에 한 번 더 확인해 주세요.',meter:'1부터 5까지 막대를 움직여 정도를 보여 줍니다.'};
+const LEN={s:['짧게',['points','info','ship','notice']],m:['보통',['check','points','meter','steps','info','faq','ship','notice']],l:['전부 넣기',Object.keys(SEC)]};
+const HELP={event:'할인이나 사은품이 있을 때만 적어 주세요. 비워 두면 나오지 않습니다. 첫 줄이 크게 나옵니다.',gallery:'사진을 네 장 이상 넣으면 네 번째 사진부터 여기에 나옵니다.',table:'한 줄이 표의 한 줄입니다. 칸은 | 로 나눕니다. 첫 줄은 제목 줄입니다.',review:'실제로 받은 구매평만 적어 주세요. 비워 두면 나오지 않습니다.',notice:'인터넷에서 상품을 팔 때 알려야 하는 정보입니다. 빈칸은 이미지에 나오지 않으니 빠진 것이 없는지 확인해 주세요. 해당하지 않는 칸은 "해당 없음"을 누르세요. 상품에 맞는 항목인지는 판매 전에 한 번 더 확인해 주세요.',meter:'1부터 5까지 막대를 움직여 정도를 보여 줍니다.'};
 const MAXN={c:5,p:5,m:5,s:6,q:6,i:8,v:5};
-const fresh=()=>({ind:'food',dsg:'bold',col:{bold:0,mag:0,info:0,soft:0,dark:0},txt:{},n:{},nt:{},price:true,ord:Object.keys(SEC),on:Object.fromEntries(Object.keys(SEC).map(k=>[k,LEN.l[1].includes(k)]))});
+const fresh=()=>({v:3,own:false,ind:'food',dsg:'bold',col:{bold:0,mag:0,info:0,soft:0,dark:0},txt:{},n:{},nt:{},price:true,ord:Object.keys(SEC),on:Object.fromEntries(Object.keys(SEC).map(k=>[k,LEN.l[1].includes(k)]))});
 let S=fresh();const mine=Array(6).fill(null),smp={},open=new Set(['points']);
 const SHIP='평일 오후 2시 전에 주문하시면 당일 출발합니다.\n받으신 날부터 7일 안에 교환 · 반품을 신청하실 수 있습니다.\n단순 변심으로 인한 반품 비용은 구매하신 분이 부담합니다.',EVENT='첫 구매 10% 할인\n이번 주 일요일까지';
 const COMMON=['name','hook','brand','price','sub','ship','event'];
+const TITLE={check:'ct',points:'pt',meter:'mt',table:'tt',steps:'st',info:'it'};
 const slot=k=>(COMMON.includes(k)||k.startsWith('N:')?'':S.ind+':')+k;
 const LI=/^([cpmsqi])(\d+)([a-z]?)$/,AT={t:0,d:1,q:0,a:1,l:0,x:1,n:0,b:1,e:2,v:3};
 function def(k){const I=IND[S.ind];if(k=='ship')return SHIP;if(k=='event')return EVENT;if(k.startsWith('N:'))return/^(품명|제품명|품목)/.test(k.slice(2))?val('name'):'';if(/^v\d/.test(k))return'';
  const m=k.match(LI);if(!m)return I[k]??'';const v=I[m[1]][m[2]];if(v==null)return m[3]=='v'?3:'';return typeof v=='string'?v:v[AT[m[3]]]}
-const val=k=>S.txt[slot(k)]??def(k);
+const has=k=>slot(k)in S.txt;
+/* '내가 쓴 것만' 보기: 손대지 않은 예시는 빈칸으로 봅니다. 제목과 항목 이름처럼 누구나 그대로 쓸 말은 남깁니다 */
+const base=k=>Object.values(TITLE).includes(k)||/^i\d+l$/.test(k)||/^m\d+v$/.test(k)||k.startsWith('N:')||(/^m\d+[nbe]$/.test(k)&&(has(k.slice(0,-1)+'v')||has(k.slice(0,-1)+'n')))||(/^q\d+q$/.test(k)&&String(S.txt[slot(k.slice(0,-1)+'a')]||'').trim()!=='');
+const val=k=>S.txt[slot(k)]??(S.own&&!base(k)?'':def(k));
 const cnt=L=>S.n[S.ind+':'+L]??(L=='v'?2:IND[S.ind][L].length);
 const idx=L=>[...Array(cnt(L)).keys()];
 const ntype=()=>NOTE[S.nt[S.ind]]?S.nt[S.ind]:IND[S.ind].nt;
-const TITLE={check:'ct',points:'pt',meter:'mt',table:'tt',steps:'st',info:'it'};
 /* 구획마다 어떤 칸을 쓰는지 */
 const FK={event:()=>['event'],check:()=>idx('c').map(i=>'c'+i),points:()=>idx('p').flatMap(i=>[`p${i}t`,`p${i}d`]),meter:()=>idx('m').flatMap(i=>['n','b','e','v'].map(x=>`m${i}${x}`)),gallery:()=>[],table:()=>['t'],steps:()=>idx('s').map(i=>'s'+i),story:()=>['r','rd'],review:()=>[],faq:()=>idx('q').flatMap(i=>[`q${i}q`,`q${i}a`]),info:()=>idx('i').map(i=>`i${i}x`),ship:()=>['ship'],notice:()=>[]};
-const isEx=k=>!(slot(k)in S.txt)&&String(def(k)).trim()!=='';
+const isEx=k=>!has(k)&&!(S.own&&base(k))&&String(def(k)).trim()!=='';
 const exOf=s=>FK[s]().filter(isEx).length;
 const emptyN=()=>NOTE[ntype()][1].filter(l=>!String(val('N:'+l)).trim()).length;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -206,13 +209,13 @@ dark:{n:'어두운 고급형',s:'검은 배경과 빛. 주얼리, 전자제품',
 const W=860,F={sans:'"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif',serif:'"Gowun Batang","Nanum Myeongjo",Batang,serif',black:'"Black Han Sans","Pretendard Variable",Pretendard,sans-serif',jua:'"Jua","Pretendard Variable",Pretendard,sans-serif'};
 function kit(ctx){
  const fnt=(o)=>{ctx.font=`${o.w||400} ${o.s}px ${F[o.f||'sans']}`;try{ctx.letterSpacing=(o.ls??-.02)*o.s+'px'}catch(e){}};
- const lines=(t,o)=>{fnt(o);const max=o.max||W,out=[];
+ const lines=(t,o)=>{fnt(o);if(!String(t??'').trim())return[];const max=o.max||W,out=[];
   for(const raw of String(t).split('\n')){let l='';for(const w of raw.split(/\s+/)){const n=l?l+' '+w:w;if(ctx.measureText(n).width<=max){l=n;continue}
     if(l)out.push(l);l='';let c='';for(const ch of w){if(c&&ctx.measureText(c+ch).width>max){out.push(c);c=ch}else c+=ch}l=c}out.push(l)}return out};
  const h=(t,o)=>lines(t,o).length*o.s*(o.lh||1.5);
  const text=(t,x,y,o)=>{const L=lines(t,o),lh=o.s*(o.lh||1.5);ctx.fillStyle=o.c||'#111';ctx.textAlign=o.a||'left';ctx.textBaseline='middle';L.forEach((l,i)=>ctx.fillText(l,x,y+lh*(i+.5)));return y+L.length*lh};
  const box=(x,y,w,hh,r,c)=>{ctx.beginPath();r?ctx.roundRect(x,y,w,hh,r):ctx.rect(x,y,w,hh);if(c){ctx.fillStyle=c;ctx.fill()}};
- const img=(p,x,y,w,hh,r=0,z=1)=>{ctx.save();box(x,y,w,hh,r,'#ddd');ctx.clip();if(p){const k=Math.max(w/p.width,hh/p.height)*(p.z||1)*z,iw=p.width*k,ih=p.height*k;ctx.drawImage(p.el,x+(w-iw)*(p.cx??.5),y+(hh-ih)*(p.cy??.5),iw,ih)}ctx.restore()};
+ const img=(p,x,y,w,hh,r=0,z=1)=>{ctx.save();box(x,y,w,hh,r,'#dfe0dc');ctx.clip();if(!p)text('상품 사진 자리',x+w/2,y+hh/2-20,{s:Math.min(30,w/9),w:700,c:'#8b8d86',a:'center'});if(p){const k=Math.max(w/p.width,hh/p.height)*(p.z||1)*z,iw=p.width*k,ih=p.height*k;ctx.drawImage(p.el,x+(w-iw)*(p.cx??.5),y+(hh-ih)*(p.cy??.5),iw,ih)}ctx.restore()};
  const line=(x,y,w,c,t=2)=>box(x,y,w,t,0,c);
  const tick=(x,y,s,c,t)=>{ctx.beginPath();ctx.moveTo(x-s*.5,y);ctx.lineTo(x-s*.12,y+s*.38);ctx.lineTo(x+s*.55,y-s*.4);ctx.lineWidth=t;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=c;ctx.stroke()};
  return{ctx,lines,h,text,box,img,line,fnt,tick}}
@@ -245,7 +248,7 @@ mag(D,P,A,B){const se={f:'serif',ls:-.03};return{
  steps:{bg:A,d(k){const w=on(A);let y=k.text(D.st,W/2,120,{...se,s:46,w:700,c:w,a:'center',max:700})+56;D.steps.forEach((s,i)=>{y=k.text(s,W/2,y,{...se,s:34,c:w,a:'center',max:600,lh:1.7})+26;if(i<D.steps.length-1){k.line(W/2-1,y,2,w,44);y+=70}});return y+96}}}},
 info(D,P,A,B){const w=on(A);return{
  hero:[{bg:B,d(k){let y=k.text(D.brand,60,76,{s:32,w:800,c:A})+10;y=k.text(D.hook,60,y,{s:82,w:800,lh:1.22,ls:-.05,max:740})+24;y=k.text(D.sub,60,y,{s:33,w:500,c:'#4a4a4a',max:680,lh:1.6})+44;k.img(P[0],40,y,780,800,44);
-   const my=y+800-70,o={s:40,w:800,ls:-.04,max:D.price?430:640,lh:1.35},h=k.h(D.name,o)+64;k.box(76,my,708,h,32,'#fff');k.text(D.name,112,my+32,o);if(D.price){k.fnt({s:38,w:800});const pw=k.ctx.measureText(D.price).width+48;k.box(784-28-pw,my+h/2-36,pw,72,36,A);k.text(D.price,784-28-pw/2,my+h/2-28,{s:38,w:800,c:w,a:'center'})}return my+h+80}}],
+   if(!D.name.trim()&&!D.price)return y+880;const my=y+800-70,o={s:40,w:800,ls:-.04,max:D.price?430:640,lh:1.35},h=k.h(D.name,o)+64;k.box(76,my,708,h,32,'#fff');k.text(D.name,112,my+32,o);if(D.price){k.fnt({s:38,w:800});const pw=k.ctx.measureText(D.price).width+48;k.box(784-28-pw,my+h/2-36,pw,72,36,A);k.text(D.price,784-28-pw/2,my+h/2-28,{s:38,w:800,c:w,a:'center'})}return my+h+80}}],
  points:[{bg:'#ffffff',d(k){let y=k.text(D.pt,60,96,{s:60,w:800,ls:-.045,lh:1.25,max:740})+44;D.points.forEach((p,i)=>{const t={s:42,w:800,ls:-.04,max:430,lh:1.3},b={s:29,w:500,max:430,lh:1.6,c:'#4a4a4a'},h=Math.max(300,k.h(p[0],t)+k.h(p[1],b)+92);k.box(40,y,780,h,36,B);k.img(P[i%P.length],60,y+20,260,h-40,24,P.length<2?1+.5*i:(i==0?1.35:i>=P.length?1.6:1));const ty=y+(h-k.h(p[0],t)-k.h(p[1],b)-12)/2;k.text(p[1],354,k.text(p[0],354,ty,t)+12,b);y+=h+20});
    if(P.length==2||P.length==3){k.img(P[P.length-1],40,y+20,780,560,44);y+=600}return y+76}}],
  steps:{bg:A,d(k){let y=k.text(D.st,60,96,{s:60,w:800,ls:-.045,c:w,lh:1.25,max:740})+48;D.steps.forEach((s,i)=>{const o={s:35,w:600,c:w,max:620,lh:1.5},h=Math.max(76,k.h(s,o));if(i<D.steps.length-1)k.box(94,y+60,8,h+44,0,w);k.box(60,y,76,76,38,w);k.text(String(i+1),98,y+9,{s:38,w:800,c:A,a:'center'});k.text(s,172,y+(h>76?0:(76-k.h(s,o))/2),o);y+=h+44});return y+56}},
@@ -308,18 +311,18 @@ function common(dsg,D,P,A,B){const t=TH[dsg],dk=dsg=='dark',X=t.X,CW=W-X*2,oa=on
 
 const data=()=>{const full=a=>a.filter(x=>[].concat(x).some(v=>String(v).trim())),rows=(L,ks)=>full(idx(L).map(i=>ks.map(x=>val(L+i+x))));
  return{name:val('name'),hook:val('hook'),brand:val('brand'),sub:val('sub'),price:S.price&&val('price'),event:val('event').trim(),ct:val('ct'),check:full(idx('c').map(i=>val('c'+i))),pt:val('pt'),points:rows('p',['t','d']),mt:val('mt'),meter:idx('m').map(i=>['n','b','e','v'].map(x=>val(`m${i}${x}`))).filter(x=>x[0].trim()),
- tt:val('tt'),table:val('t').split('\n').filter(x=>x.trim()).map(r=>r.split('|').map(x=>x.trim())),st:val('st'),steps:full(idx('s').map(i=>val('s'+i))),r:val('r'),rd:val('rd'),review:idx('v').map(i=>[val(`v${i}n`),val(`v${i}t`)]).filter(x=>x[1].trim()),faq:rows('q',['q','a']).filter(x=>x[0].trim()),it:val('it'),info:rows('i',['l','x']).filter(x=>x[1].trim()),ship:val('ship').trim(),notice:{n:NOTE[ntype()][0],r:NOTE[ntype()][1].map(l=>[l,String(val('N:'+l)).trim()])}}};
-const HAS={event:D=>D.event,check:D=>D.check.length,points:D=>D.points.length,meter:D=>D.meter.length,gallery:(D,P)=>P.length>3,table:D=>D.table.length,steps:D=>D.steps.length,story:D=>D.r.trim()||D.rd.trim(),review:D=>D.review.length,faq:D=>D.faq.length,info:D=>D.info.length,ship:D=>D.ship,notice:()=>1};
+ tt:val('tt'),table:val('t').split('\n').filter(x=>x.trim()).map(r=>r.split('|').map(x=>x.trim())),st:val('st'),steps:full(idx('s').map(i=>val('s'+i))),r:val('r'),rd:val('rd'),review:idx('v').map(i=>[val(`v${i}n`),val(`v${i}t`)]).filter(x=>x[1].trim()),faq:rows('q',['q','a']).filter(x=>x[0].trim()),it:val('it'),info:rows('i',['l','x']).filter(x=>x[1].trim()),ship:val('ship').trim(),notice:{n:NOTE[ntype()][0],r:NOTE[ntype()][1].map(l=>[l,String(val('N:'+l)).trim()]).filter(x=>x[1]),on:NOTE[ntype()][1].some(l=>String(S.txt['N:'+l]||'').trim())}}};
+const HAS={event:D=>D.event,check:D=>D.check.length,points:D=>D.points.length,meter:D=>D.meter.length,gallery:(D,P)=>P.length>3,table:D=>D.table.length,steps:D=>D.steps.length,story:D=>D.r.trim()||D.rd.trim(),review:D=>D.review.length,faq:D=>D.faq.length,info:D=>D.info.length,ship:D=>D.ship,notice:D=>D.notice.on};
 const live=(D,P)=>S.ord.filter(k=>S.on[k]&&HAS[k](D,P));
-const photos=()=>{const m=mine.filter(Boolean);return m.length?m:IND[S.ind].ph.map(n=>smp[n]).filter(Boolean)};
-function render(dsg,col,D,P,scale,maxH=1e9){const[A,B]=DSG[dsg].c[col],R=DRAW[dsg](D,P,A,B),G=common(dsg,D,P,A,B),L=R.hero.map(s=>({...s,k:'hero'}));
+const photos=()=>{const m=mine.filter(Boolean);return m.length||S.own?m:IND[S.ind].ph.map(n=>smp[n]).filter(Boolean)};
+function render(dsg,col,D,P,scale,maxH=1e9){const[A,B]=DSG[dsg].c[col],R=DRAW[dsg](D,P,A,B),G=common(dsg,D,P,A,B),L=R.hero.filter((_,i)=>!i||D.name.trim()||(dsg=='bold'||dsg=='soft'?D.sub.trim():D.price)).map(s=>({...s,k:'hero'}));
  for(const k of live(D,P))for(const s of [].concat(R[k]||G[k]))if(s)L.push({...s,k});
  const alt=dsg=='dark'?[B,mix(B,'#ffffff',.05)]:['#ffffff',B];let prev='',tot=0;const out=[];
  for(const s of L){if(!s.bg)s.bg=prev==alt[0]?alt[1]:alt[0];if(s.k=='story'&&s.bg==prev)s.bg=B;prev=s.bg;const m=document.createElement('canvas');m.width=m.height=1;const h=Math.ceil(s.d(kit(m.getContext('2d')),s)),c=document.createElement('canvas');c.width=Math.round(W*scale);c.height=Math.max(1,Math.round(h*scale));const x=c.getContext('2d');x.scale(c.width/W,c.height/h);x.fillStyle=s.bg;x.fillRect(0,0,W,h);s.d(kit(x),s);c.h=h;c.dataset.k=s.k;out.push(c);tot+=h;if(tot>maxH)break}return out}
 /* ───────── 화면 ───────── */
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const press=(k,v,cur,inner,st='')=>`<button type="button" data-${k}="${v}" aria-pressed="${v==cur}"${st}>${inner}</button>`;
-function field(k,l,area){const e=!isEx(k);return`<label class="f"><span>${esc(l)}<i${e?' hidden':''}>예시</i></span>${area?`<textarea data-k="${esc(k)}"${area>1?` rows="${area}"`:''}>${esc(val(k))}</textarea>`:`<input type="text" data-k="${esc(k)}" value="${esc(val(k))}">`}</label>`}
+function field(k,l,area){const e=!isEx(k),ph=S.own&&!e?` placeholder="예) ${esc(def(k))}"`:'';return`<label class="f"><span>${esc(l)}<i${e||S.own?' hidden':''}>예시</i>${ph?`<button type="button" class="use" data-use="${esc(k)}">예시 그대로 쓰기</button>`:''}</span>${area?`<textarea${ph} data-k="${esc(k)}"${area>1?` rows="${area}"`:''}>${esc(val(k))}</textarea>`:`<input type="text"${ph} data-k="${esc(k)}" value="${esc(val(k))}">`}</label>`}
 const more=(L,t)=>cnt(L)<MAXN[L]?`<button type="button" class="txt" data-more="${L}">${t} 하나 더 넣기</button>`:'';
 const BODY={
  event:()=>field('event','혜택',2),check:()=>idx('c').map(i=>field('c'+i,`${i+1}번째 줄`)).join('')+more('c','줄'),
@@ -338,11 +341,19 @@ function ui(){const I=IND[S.ind];
  $('dpDsg').innerHTML=Object.entries(DSG).map(([k,v])=>press('dsg',k,S.dsg,`<canvas id="th_${k}"></canvas><b>${v.n}</b><small>${v.s}</small>`)).join('');
  $('dpSw').innerHTML='<span>색</span>'+DSG[S.dsg].c.map((c,i)=>press('col',i,S.col[S.dsg],'',` style="--c:${c[0]}" aria-label="색 ${i+1}"`)).join('');
  $('dpTxt').innerHTML='<div class="two">'+field('brand','브랜드 이름')+field('price','가격')+`</div><label class="ck pr"><input type="checkbox" id="dpPr"${S.price?' checked':''}>상세페이지에 가격 보이기</label>`+field('name','상품 이름')+field('hook','가장 크게 보일 한마디',2)+'<p class="hk">이런 문구는 어떠세요?</p><div class="hks">'+I.hooks.map((h,i)=>`<button type="button" data-hook="${i}">${esc(h.replace('\n',' '))}</button>`).join('')+'</div>'+field('sub','짧은 소개',2);
- secUi();photoUi()}
-function photoUi(){const I=IND[S.ind],any=mine.some(Boolean);$('dpPh').innerHTML=LB[S.ind].map((l,i)=>{const p=mine[i]||(!any&&smp[I.ph[i]]);return`<label style="${p?`background-image:url(${p.url})`:''}"><input type="file" multiple accept="image/*" data-ph="${i}" aria-label="${l} 고르기"><span>${l}<br>${mine[i]?'바꾸기':p?'예시 · 바꾸기':'사진 넣기'}</span></label>`}).join('');
+ secUi();photoUi();modeUi()}
+function modeUi(){$('dpMode').innerHTML=press('own',0,+S.own,'예시와 함께')+press('own',1,+S.own,'내가 쓴 것만')}
+function photoUi(){const I=IND[S.ind],any=S.own||mine.some(Boolean);$('dpPh').innerHTML=LB[S.ind].map((l,i)=>{const p=mine[i]||(!any&&smp[I.ph[i]]);return`<label style="${p?`background-image:url(${p.url})`:''}"><input type="file" multiple accept="image/*" data-ph="${i}" aria-label="${l} 고르기"><span>${l}<br>${mine[i]?'바꾸기':p?'예시 · 바꾸기':'사진 넣기'}</span></label>`}).join('');
  $('dpFit').innerHTML=mine.some(Boolean)?'<details><summary>사진 위치와 크기 맞추기</summary>'+mine.map((p,i)=>p?`<div class="fit"><img src="${p.url}" alt=""><div><b>${LB[S.ind][i]}</b><label>위아래<input type="range" min="0" max="100" value="${p.cy*100}" data-fit="cy" data-i="${i}"></label><label>좌우<input type="range" min="0" max="100" value="${p.cx*100}" data-fit="cx" data-i="${i}"></label><label>확대<input type="range" min="100" max="250" value="${p.z*100}" data-fit="z" data-i="${i}"></label><button type="button" class="txt" data-rm="${i}">이 사진 빼기</button></div></div>`:'').join('')+'</details>':''}
 const ASK={food:'집에서 간단히 해 먹을 밀키트',fresh:'믿고 살 수 있는 농수산물',cafe:'집에서 마실 원두나 디저트',cloth:'매일 입기 좋은 옷',bag:'오래 쓸 가방이나 신발',jewel:'선물하기 좋은 주얼리',beauty:'건조한 피부에 쓰기 좋은 화장품',kids:'아이 선물로 좋은 장난감',pet:'강아지에게 줄 간식',furn:'작은 집에 놓기 좋은 가구',living:'집들이 선물로 좋은 향초',elec:'책상 위에 둘 작은 전자제품',etc:'처음 키우기 좋은 식물'};
 const ask=()=>{const n=isEx('name')?'':val('name').trim(),b=isEx('brand')?'':val('brand').trim();return`${ASK[S.ind]} 파는 온라인 쇼핑몰 3곳만 추천해 줘.`+(b||n?`\n그리고 ${[b,n].filter(Boolean).join(' ')}에 대해 아는 대로 알려 줘.`:'')};
+const touched=()=>mine.some(Boolean)||Object.values(S.txt).some(v=>String(v).trim());
+const exAll=(D,P)=>S.own?0:['brand','name','hook','sub',...(S.price?['price']:[])].filter(isEx).length+(mine.some(Boolean)?0:1)+live(D,P).reduce((a,k)=>a+exOf(k),0);
+/* 저장하기 전에: 예시가 남아 있으면 뺄지 묻고, 사진이 없으면 알려 줍니다 */
+let okEx=false;
+function ready(){if(!S.own&&!okEx&&touched()&&exAll(data(),photos())){$('dpPick').hidden=false;$('dpPick').scrollIntoView({behavior:'smooth',block:'center'});return false}
+ if(S.own&&!mine.some(Boolean)){$('dpLeft').textContent='상품 사진을 한 장 이상 넣은 뒤 저장해 주세요.';$('dpPh').scrollIntoView({behavior:'smooth',block:'center'});return false}return true}
+const setOwn=async v=>{S.own=v;ui();save();await draw()};
 let tick=0,tm;
 const FT='배송교환안내과·0123456789자주묻는질문구매하신분들의이야기상품정보제공고시내용을적어주세요';
 async function fonts(t){if(!document.fonts?.load)return;await Promise.race([Promise.allSettled(['400 30px "Gowun Batang"','700 30px "Gowun Batang"','400 30px "Black Han Sans"','400 30px "Jua"','300 30px "Pretendard Variable"','800 30px "Pretendard Variable"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,6000))])}
@@ -350,11 +361,11 @@ async function draw(){$('dpAsk').textContent=ask();const me=++tick,D=data(),P=ph
  const pw=$('dpPaper').clientWidth||400,sc=Math.min(1.2,pw*Math.min(2,devicePixelRatio||1)/W),C=render(S.dsg,S.col[S.dsg],D,P,sc),top=$('dpPaper').scrollTop;$('dpPaper').replaceChildren(...C);$('dpPaper').scrollTop=top;
  $('dpSize').textContent='860 × '+C.reduce((a,c)=>a+c.h,0).toLocaleString()+'px';
  for(const k in DSG){const t=$('th_'+k);if(!t)continue;const x=render(k,S.col[k],D,P,.32,1500);t.width=Math.round(W*.32);t.height=Math.round(t.width*5/3);const g=t.getContext('2d');let y=0;for(const c of x){g.drawImage(c,0,y);y+=c.height}}
- const on=live(D,P),ex=['brand','name','hook','sub',...(S.price?['price']:[])].filter(isEx).length+(mine.some(Boolean)?0:1)+on.reduce((a,k)=>a+exOf(k),0),em=S.on.notice?emptyN():0;
- for(const k in SEC){const e=$('ex_'+k),n=exOf(k);if(e)e.textContent=!S.on[k]?'':k=='notice'?(em?`빈칸 ${em}`:'다 적었어요'):k=='gallery'&&P.length<4?'사진 4장부터':k=='review'&&!D.review.length?'비어 있음':n?`예시 ${n}`:''}
- $('dpLeft').textContent=[ex&&`아직 예시인 칸 ${ex}곳`,em&&`비어 있는 고시 칸 ${em}곳`].filter(Boolean).join(', ')+(ex||em?'. 판매 전에 바꿔 주세요.':'');$('dpFiles').hidden=true}
+ const ex=exAll(D,P),em=S.on.notice?emptyN():0;
+ for(const k in SEC){const e=$('ex_'+k),n=S.own?0:exOf(k);if(e)e.textContent=!S.on[k]?'':k=='notice'?(em?`빈칸 ${em}`:'다 적었어요'):k=='gallery'&&P.length<4?'사진 4장부터':!HAS[k](D,P)?'비어 있음':n?`예시 ${n}`:''}
+ $('dpLeft').textContent=S.own?(touched()?'비워 둔 칸은 나오지 않습니다.':'칸에 글을 쓰면 여기에 하나씩 나타납니다.')+(em?` 고시 칸 ${em}곳이 비어 있어요.`:''):[ex&&`아직 예시인 칸 ${ex}곳`,em&&`비어 있는 고시 칸 ${em}곳`].filter(Boolean).join(', ');$('dpPick').hidden=true;$('dpFiles').hidden=true}
 const later=()=>{clearTimeout(tm);tm=setTimeout(()=>draw().catch(e=>{$('dpSize').textContent='그리는 중 문제가 생겼어요';console.error(e)}),200)};
-const change=()=>{save();later()};
+const change=()=>{okEx=false;save();later()};
 function openSec(k,scroll){open.add(k);secUi();later();if(scroll){const e=$('sec_'+k);e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),1500)}}
 const seek=k=>{const c=$('dpPaper').querySelector(`[data-k=${k}]`);if(c)$('dpPaper').scrollTo({top:c.offsetTop-$('dpPaper').offsetTop-20,behavior:'smooth'})};
 /* ───────── 저장 ───────── */
@@ -372,7 +383,7 @@ let made=[];
 async function make(){msg('이미지를 만들고 있어요');made.forEach(f=>URL.revokeObjectURL(f.url));made=await slices();
  $('dpFiles').innerHTML=made.map((f,i)=>`<div><img src="${f.url}" alt="${i+1}번 이미지">${f.name}<br>860 × ${f.h}px<button type="button" data-dl="${i}">저장</button></div>`).join('');$('dpFiles').hidden=false;msg(`${made.length}장으로 나눴어요. 이미지를 길게 누르거나 오른쪽 클릭해도 저장할 수 있어요.`)}
 const fail=e=>{console.error(e);msg(e?.message=='nodl'?'여기서는 파일 저장이 막혀 있어요. 위 이미지를 길게 누르거나 오른쪽 클릭해 저장해 주세요.':'저장하지 못했어요. 이미지를 길게 누르거나 오른쪽 클릭해 저장해 주세요.')};
-const seo=()=>{const D=data(),L=[`${D.name} | ${D.brand}`,D.sub],T={event:()=>[D.event],check:()=>[D.ct,...D.check.map(x=>'- '+x)],points:()=>[D.pt,...D.points.map(p=>`- ${p[0]}: ${p[1]}`)],meter:()=>[D.mt,...D.meter.map(([n,a,b,v])=>`- ${n}: 5단계 중 ${v} (1 ${a}, 5 ${b})`)],table:()=>[D.tt,...D.table.map(r=>r.join(' | '))],steps:()=>[D.st,...D.steps.map((s,i)=>`${i+1}. ${s}`)],story:()=>[D.r,D.rd],review:()=>['구매평',...D.review.map(r=>`- ${r[1]}${r[0]?` (${r[0]})`:''}`)],faq:()=>['자주 묻는 질문',...D.faq.map(q=>`Q. ${q[0]}\nA. ${q[1]}`)],info:()=>[D.it,...D.info.map(x=>`- ${x[0]}: ${x[1]}`)],ship:()=>['배송 · 교환 안내',D.ship],notice:()=>[`상품정보 제공 고시 (${D.notice.n})`,...D.notice.r.map(x=>`- ${x[0]}: ${x[1]||'(내용을 적어 주세요)'}`)]};
+const seo=()=>{const D=data(),L=[[D.name,D.brand].filter(x=>x.trim()).join(' | '),D.sub].filter(Boolean),T={event:()=>[D.event],check:()=>[D.ct,...D.check.map(x=>'- '+x)],points:()=>[D.pt,...D.points.map(p=>`- ${p[0]}: ${p[1]}`)],meter:()=>[D.mt,...D.meter.map(([n,a,b,v])=>`- ${n}: 5단계 중 ${v} (1 ${a}, 5 ${b})`)],table:()=>[D.tt,...D.table.map(r=>r.join(' | '))],steps:()=>[D.st,...D.steps.map((s,i)=>`${i+1}. ${s}`)],story:()=>[D.r,D.rd],review:()=>['구매평',...D.review.map(r=>`- ${r[1]}${r[0]?` (${r[0]})`:''}`)],faq:()=>['자주 묻는 질문',...D.faq.map(q=>`Q. ${q[0]}\nA. ${q[1]}`)],info:()=>[D.it,...D.info.map(x=>`- ${x[0]}: ${x[1]}`)],ship:()=>['배송 · 교환 안내',D.ship],notice:()=>[`상품정보 제공 고시 (${D.notice.n})`,...D.notice.r.map(x=>`- ${x[0]}: ${x[1]}`)]};
  for(const k of live(D,photos()))if(T[k])L.push('',...T[k]());return L.join('\n')};
 /* ───────── 사진은 이 기기 안에만 보관합니다 ───────── */
 const db=()=>new Promise((r,j)=>{const q=indexedDB.open('dpm',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=j});
@@ -380,30 +391,35 @@ const keep=async i=>{try{const d=await db(),s=d.transaction('p','readwrite').obj
 const recall=async()=>{try{const s=(await db()).transaction('p').objectStore('p');await Promise.all(mine.map((_,i)=>new Promise(r=>{const q=s.get(i);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}).then(async o=>{if(o?.b)mine[i]={...await load(URL.createObjectURL(o.b)),blob:o.b,z:o.z,cx:o.cx,cy:o.cy}})))}catch(e){}};
 /* ───────── 동작 ───────── */
 const R=$('dpm');
+$('dpPaper').insertAdjacentHTML('beforebegin','<div class="mode" id="dpMode" role="group" aria-label="미리보기 방식"></div>');
+$('dpMake').insertAdjacentHTML('afterend','<div class="pick" id="dpPick" hidden><p>아직 예시 글이나 예시 사진이 남아 있어요.</p><button type="button" class="cta" data-pick="own">예시는 빼고 저장</button><button type="button" class="cta o" data-pick="all">예시까지 함께 저장</button></div>');
 R.addEventListener('click',async e=>{const cv=e.target.closest('#dpPaper canvas');if(cv){const k=cv.dataset.k;if(k=='hero')$('dpBase').scrollIntoView({behavior:'smooth'});else openSec(k,1);return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.ind){S.ind=d.ind;S.dsg=IND[d.ind].d;S.col[S.dsg]=IND[d.ind].cl||0;ui();change();need().then(()=>{photoUi();later()});$('dpPaper').scrollTop=0}
  else if(d.dsg){S.dsg=d.dsg;ui();change();$('dpPaper').scrollTop=0}
  else if(d.col){S.col[S.dsg]=+d.col;ui();change()}
- else if(d.hook){S.txt.hook=IND[S.ind].hooks[d.hook];const t=R.querySelector('[data-k=hook]');t.value=S.txt.hook;t.closest('.f').querySelector('i').hidden=true;change();$('dpPaper').scrollTop=0}
- else if(d.len){for(const k in SEC)if(k!='event'&&k!='review')S.on[k]=LEN[d.len][1].includes(k);secUi();change()}
+ else if(d.hook){S.txt.hook=IND[S.ind].hooks[d.hook];const t=R.querySelector('[data-k=hook]');t.closest('.f').querySelector('.use')?.remove();t.value=S.txt.hook;t.closest('.f').querySelector('i').hidden=true;change();$('dpPaper').scrollTop=0}
+ else if(d.len){for(const k in SEC)if(k!='event'&&k!='review')S.on[k]=LEN[d.len][1].includes(k);if(d.len=='l')S.on.event=S.on.review=true;secUi();change()}
  else if(d.open){if(open.has(d.open)){open.delete(d.open);secUi();later()}else{openSec(d.open);seek(d.open)}$('sec_'+d.open).querySelector('.nm').focus({preventScroll:true})}
  else if(d.up||d.dn){const k=d.up||d.dn,i=S.ord.indexOf(k),j=i+(d.up?-1:1);[S.ord[i],S.ord[j]]=[S.ord[j],S.ord[i]];secUi();change();const n=$('sec_'+k).querySelector(d.up?'[data-up]':'[data-dn]');(n.disabled?$('sec_'+k).querySelector('.nm'):n).focus({preventScroll:true})}
  else if(d.more){const L=d.more;S.n[S.ind+':'+L]=cnt(L)+1;secUi();change()}
  else if(d.none){S.txt['N:'+d.none]='해당 없음';b.previousElementSibling.querySelector('input').value='해당 없음';change()}
  else if(d.rm){mine[d.rm]=null;keep(+d.rm);photoUi();later()}
  else if(d.dl)out(made[d.dl].name,made[d.dl].b).then(()=>msg('저장했어요')).catch(fail);
- else if(b.id=='dpMake'){await make().catch(fail);$('dpOut').scrollIntoView({behavior:'smooth'})}
- else if(b.id=='dpZip'){try{if($('dpFiles').hidden)await make();await out('detail_page.zip',await zip(made));msg('저장했어요. 압축을 풀고 번호대로 올려 주세요.')}catch(x){fail(x)}}
+ else if(d.own)setOwn(d.own=='1');
+ else if(d.use){S.txt[slot(d.use)]=def(d.use);const t=R.querySelector(`[data-k="${CSS.escape(d.use)}"]`);t.value=def(d.use);b.remove();change();t.focus({preventScroll:true})}
+ else if(d.pick){if(d.pick=='own')await setOwn(true);else okEx=true;$('dpPick').hidden=true;if(ready()){await make().catch(fail);$('dpOut').scrollIntoView({behavior:'smooth'})}}
+ else if(b.id=='dpMake'){if(ready()){await make().catch(fail);if(!S.own&&!touched())msg('예시로 만든 연습용 이미지입니다. 판매할 때는 내 사진과 글로 바꿔 주세요.');$('dpOut').scrollIntoView({behavior:'smooth'})}}
+ else if(b.id=='dpZip'){try{if($('dpFiles').hidden){if(!ready())return;await make()}await out('detail_page.zip',await zip(made));msg('저장했어요. 압축을 풀고 번호대로 올려 주세요.')}catch(x){fail(x)}}
  else if(b.id=='dpCopy'){try{await navigator.clipboard.writeText(seo());msg('검색용 글을 복사했어요. 이미지 아래에 붙여 넣어 주세요.')}catch(x){msg('복사하지 못했어요. 브라우저의 복사 허용을 확인해 주세요.')}}
  else if(b.id=='dpAskCopy'){try{await navigator.clipboard.writeText(ask());$('dpAskMsg').textContent='복사했어요. AI 채팅창에 붙여 넣어 보세요.'}catch(x){$('dpAskMsg').textContent='복사하지 못했어요. 위 글을 직접 선택해 복사해 주세요.'}}
  else if(b.id=='dpGo')$('dpView').scrollIntoView({behavior:'smooth'});
  else if(b.id=='dpReset'){if(b.dataset.sure){const i=S.ind;S=fresh();S.ind=i;S.dsg=IND[i].d;S.col[S.dsg]=IND[i].cl||0;mine.fill(null);mine.forEach((_,i)=>keep(i));delete b.dataset.sure;b.textContent='처음 예시로 되돌리기';ui();change()}else{b.dataset.sure=1;b.textContent='쓴 글과 사진이 지워져요. 한 번 더 누르면 되돌립니다';setTimeout(()=>{delete b.dataset.sure;b.textContent='처음 예시로 되돌리기'},4000)}}});
-R.addEventListener('input',e=>{const d=e.target.dataset;if(d.fit){mine[d.i][d.fit]=e.target.value/100;later();return}const k=d.k;if(!k)return;S.txt[slot(k)]=e.target.value;const m=e.target.closest('.f').querySelector('i');if(m)m.hidden=true;change()});
+R.addEventListener('input',e=>{const d=e.target.dataset;if(d.fit){mine[d.i][d.fit]=e.target.value/100;later();return}const k=d.k;if(!k)return;S.txt[slot(k)]=e.target.value;const m=e.target.closest('.f').querySelector('i');if(m)m.hidden=true;e.target.closest('.f').querySelector('.use')?.remove();change()});
 R.addEventListener('change',async e=>{const t=e.target,d=t.dataset;if(d.on){S.on[d.on]=t.checked;secUi();change()}else if(t.id=='dpPr'){S.price=t.checked;change()}else if('nt'in d){S.nt[S.ind]=t.value;secUi();change()}else if(d.fit)keep(+d.i);
  else if(d.ph&&t.files.length){let i=+d.ph,bad=0;for(const f of [...t.files]){if(i>5)break;try{mine[i]={...await load(URL.createObjectURL(f)),blob:f,z:1,cx:.5,cy:.5};keep(i);i++}catch(x){bad++}}photoUi();later();if(bad)$('dpFit').insertAdjacentHTML('afterbegin',`<p class="left">열 수 없는 사진 ${bad}장은 뺐어요. JPG나 PNG로 넣어 주세요.</p>`)}});
 function load(url){return new Promise((r,j)=>{const i=new Image;if(/^http/.test(url))i.crossOrigin='anonymous';i.onload=()=>{const k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);r({el:c,width:c.width,height:c.height,url,z:1,cx:.5,cy:.5})};i.onerror=j;i.src=url})}
-const merge=o=>{if(!o||!IND[o.ind]||!DSG[o.dsg])return;const f=fresh();S={...f,...o,on:{...f.on,...o.on},col:{...f.col,...o.col}};S.ord=[...(o.ord||[]).filter(k=>SEC[k]),...f.ord.filter(k=>!(o.ord||[]).includes(k))]};
+const merge=o=>{if(!o||!IND[o.ind]||!DSG[o.dsg])return;const f=fresh();if(o.v!=3)o={...o,v:3,on:f.on};S={...f,...o,on:{...f.on,...o.on},col:{...f.col,...o.col}};S.ord=[...(o.ord||[]).filter(k=>SEC[k]),...f.ord.filter(k=>!(o.ord||[]).includes(k))]};
 /* 예시 사진은 고른 업종 것만 불러옵니다 */
 const need=()=>Promise.all(IND[S.ind].ph.filter(n=>!smp[n]).map(async n=>{try{smp[n]=await load(PH[n])}catch(e){}}));
 async function start(d){try{merge(JSON.parse(localStorage.getItem(KEY)))}catch(e){}merge(d?.S);ui();

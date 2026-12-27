@@ -111,6 +111,12 @@
 #dpm .end .who{font-size:14.5px;text-align:center}
 @media(max-width:980px){#dpm .end{grid-template-columns:minmax(0,1fr);gap:32px}}
 @media(max-width:560px){#dpm .chk{padding:24px 18px}#dpm .ask .cta{width:100%}#dpm h3{font-size:21px}}
+#dpm .mode{display:grid;grid-template-columns:1fr 1fr;background:var(--p2);border-radius:99px;padding:4px;margin:0 0 12px}
+#dpm .mode button{min-height:44px;border-radius:99px;font-size:15px;font-weight:700;color:var(--dim)}
+#dpm .mode button[aria-pressed=true]{background:var(--cr);color:#0e100f}
+#dpm .pick{border-top:1px solid #333833;margin-top:14px;padding-top:14px}#dpm .pick p{font-size:15px;font-weight:700;text-align:center;margin-bottom:4px}
+#dpm .use{font-size:13px;font-weight:600;color:var(--gn);text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 4px;margin-left:auto}
+#dpm ::placeholder{color:#8f9386;opacity:1}
 @media(prefers-reduced-motion:reduce){#dpm *{transition:none!important}}
 
 #dpm legend{color:var(--cr)!important;border:0}
@@ -120,7 +126,7 @@
 #dpm .ph span{color:var(--cr)}
 #dpm a{color:inherit}
 #dpm aside{top:76px}
-#dpm .paper{height:clamp(300px,calc(100vh - 300px),680px)}
+#dpm .paper{height:clamp(300px,calc(100vh - 365px),680px)}
 #dpm .sec,#dpm fieldset,#dpm #dpOut,#dpm #dpView{scroll-margin-top:76px}
 .section_wrap:has(#dpm){padding:0!important}
 @media(max-width:980px){#dpm aside{top:auto}#dpm .paper{height:70vh}}
