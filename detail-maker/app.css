@@ -112,3 +112,15 @@
 @media(max-width:980px){#dpm .end{grid-template-columns:minmax(0,1fr);gap:32px}}
 @media(max-width:560px){#dpm .chk{padding:24px 18px}#dpm .ask .cta{width:100%}#dpm h3{font-size:21px}}
 @media(prefers-reduced-motion:reduce){#dpm *{transition:none!important}}
+
+#dpm legend{color:var(--cr)!important;border:0}
+#dpm label{width:auto!important;margin-bottom:0;color:inherit;font-weight:inherit}
+#dpm label.f,#dpm .fit label{width:100%!important}
+#dpm .ph label{width:100%!important}
+#dpm .ph span{color:var(--cr)}
+#dpm a{color:inherit}
+#dpm aside{top:76px}
+#dpm .paper{height:clamp(300px,calc(100vh - 300px),680px)}
+#dpm .sec,#dpm fieldset,#dpm #dpOut,#dpm #dpView{scroll-margin-top:76px}
+.section_wrap:has(#dpm){padding:0!important}
+@media(max-width:980px){#dpm aside{top:auto}#dpm .paper{height:70vh}}
