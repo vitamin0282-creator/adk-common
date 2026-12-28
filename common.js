@@ -11,7 +11,7 @@
   'use strict';
   if (window.ADK_COMMON) return;
 
-  var VERSION = '2026-12-27f';
+  var VERSION = '2026-12-28a';
   var FEATURES = {};
 
   /* 문의 안내창: 들어온 뒤 4초에 작은 안내창을 열고 10초 뒤 버튼으로 접습니다.
@@ -224,6 +224,48 @@
     // 상품 위젯은 늦게 그려져서 잠시 동안 다시 찾습니다.
     var left = 16, timer = setInterval(function () { scan(document); if (--left < 1) clearInterval(timer); }, 500);
     scan(document);
+  } };
+
+  /* 게시판·구매평 페이지 여백: 목록이 상단 배너나 푸터에 붙어 있으면 위아래를 띄웁니다.
+   * 섹션 설정에서 이미 충분히 띄운 곳은 건드리지 않습니다. */
+  FEATURES.boardGap = { run: function () {
+    if (!/^\/(review|notice|qna|evnet|event|faq)\/?$/.test(location.pathname)) return;
+    var phone = window.matchMedia('(max-width: 768px)');
+
+    function board() {
+      return [].filter.call(document.querySelectorAll('[doz_type=section]'), function (s) {
+        return s.getBoundingClientRect().height > 90 && s.querySelector('a[href*="bmode=view"],[class*=review],.board,.list-style');
+      })[0];
+    }
+    // 섹션 안에서 실제로 보이는 내용의 맨 위와 맨 아래
+    function edges(s) {
+      var top = Infinity, bottom = -Infinity;
+      [].forEach.call(s.querySelectorAll('*'), function (e) {
+        var own = e.tagName === 'IMG' || e.tagName === 'INPUT' || [].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+        if (!own) return;
+        var r = e.getBoundingClientRect(), c = getComputedStyle(e);
+        if (r.width < 3 || r.height < 3 || c.visibility === 'hidden' || c.position === 'fixed') return;
+        top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom);
+      });
+      return { top: top, bottom: bottom };
+    }
+    function fit() {
+      var s = board();
+      if (!s) return;
+      // 다시 잴 때는 섹션 설정에 있던 여백으로 되돌린 뒤 잽니다.
+      if (!s.adkPad) s.adkPad = [s.style.paddingTop, s.style.paddingBottom];
+      s.style.setProperty('padding-top', s.adkPad[0]);
+      s.style.setProperty('padding-bottom', s.adkPad[1]);
+      var r = s.getBoundingClientRect(), e = edges(s), c = getComputedStyle(s);
+      if (e.top === Infinity) return;
+      var up = (phone.matches ? 40 : 70) - (e.top - r.top), down = (phone.matches ? 56 : 90) - (r.bottom - e.bottom);
+      if (up > 10) s.style.setProperty('padding-top', Math.round(parseFloat(c.paddingTop) + up) + 'px', 'important');
+      if (down > 10) s.style.setProperty('padding-bottom', Math.round(parseFloat(c.paddingBottom) + down) + 'px', 'important');
+    }
+    // 목록이 늦게 그려져서 몇 번 다시 잽니다.
+    fit();
+    [600, 1500, 3500].forEach(function (t) { setTimeout(fit, t); });
+    if (phone.addEventListener) phone.addEventListener('change', fit);
   } };
 
   var site = location.hostname.split('.')[0];
