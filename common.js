@@ -11,7 +11,7 @@
   'use strict';
   if (window.ADK_COMMON) return;
 
-  var VERSION = '2026-12-28b';
+  var VERSION = '2026-12-28c';
   var FEATURES = {};
 
   /* 문의 안내창: 들어온 뒤 4초에 작은 안내창을 열고 10초 뒤 버튼으로 접습니다.
@@ -289,6 +289,12 @@
     function fit() {
       var bar = document.getElementById('doz_sample');
       if (!bar) return;
+      // 섹션 설정의 기본 여백 5px 은 흰 줄로 보여서 없앱니다. 직접 정한 여백은 그대로 둡니다.
+      [].forEach.call(document.querySelectorAll('[doz_type=section]'), function (s) {
+        var p = getComputedStyle(s);
+        if (p.paddingTop === '5px') s.style.setProperty('padding-top', '0', 'important');
+        if (p.paddingBottom === '5px') s.style.setProperty('padding-bottom', '0', 'important');
+      });
       var h = bar.getBoundingClientRect().height, c = getComputedStyle(bar);
       if (h < 20 || c.position !== 'fixed') return;
       if (basePad === null) basePad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
