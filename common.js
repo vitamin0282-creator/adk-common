@@ -11,7 +11,7 @@
   'use strict';
   if (window.ADK_COMMON) return;
 
-  var VERSION = '2026-12-28a';
+  var VERSION = '2026-12-28b';
   var FEATURES = {};
 
   /* 문의 안내창: 들어온 뒤 4초에 작은 안내창을 열고 10초 뒤 버튼으로 접습니다.
@@ -266,6 +266,41 @@
     fit();
     [600, 1500, 3500].forEach(function (t) { setTimeout(fit, t); });
     if (phone.addEventListener) phone.addEventListener('change', fit);
+  } };
+
+  /* 파트너 샘플 사이트(adkorea.best)의 "애드코리아 샘플사이트" 띠: 화면 맨 아래에 고정되어 회사 안내와 아래쪽 버튼을 가립니다.
+   * 띠는 그대로 두고, 띠 높이만큼 페이지 아래를 비우고 떠 있는 버튼을 위로 올립니다. 띠가 없는 사이트에서는 아무 일도 하지 않습니다. */
+  FEATURES.sampleBar = { run: function () {
+    var lifted = [], basePad = null, count;
+
+    function lift(root, h) {
+      [].forEach.call(root.querySelectorAll('*'), function (e) {
+        if (e.shadowRoot) lift(e.shadowRoot, h);
+        if (e.id === 'doz_sample' || lifted.indexOf(e) >= 0) return;
+        var c = getComputedStyle(e);
+        if (c.position !== 'fixed' || c.display === 'none') return;
+        var size = e.getBoundingClientRect().height, bottom = parseFloat(c.bottom);
+        // 화면을 채우는 메뉴·팝업은 건드리지 않습니다.
+        if (!size || size > window.innerHeight / 2 || !(bottom >= 0 && bottom < h + 20)) return;
+        lifted.push(e);
+        e.style.setProperty('bottom', Math.round(bottom + h) + 'px', 'important');
+      });
+    }
+    function fit() {
+      var bar = document.getElementById('doz_sample');
+      if (!bar) return;
+      var h = bar.getBoundingClientRect().height, c = getComputedStyle(bar);
+      if (h < 20 || c.position !== 'fixed') return;
+      if (basePad === null) basePad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+      document.body.style.setProperty('padding-bottom', Math.round(basePad + h) + 'px', 'important');
+      count = lifted.length;
+      lift(document, h);
+      // 문의하기 버튼이 올라온 버튼과 겹치지 않게 자리를 다시 잡게 합니다.
+      if (lifted.length > count) window.dispatchEvent(new Event('resize'));
+    }
+    // 위젯이 늦게 그려져서 몇 번 다시 봅니다.
+    fit();
+    [800, 2500, 6000, 12000].forEach(function (t) { setTimeout(fit, t); });
   } };
 
   var site = location.hostname.split('.')[0];
