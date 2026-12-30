@@ -287,6 +287,21 @@
       });
       return bottom;
     }
+    function deepBottom(root, box) {
+      var bottom = -Infinity;
+      (function walk(n) {
+        [].forEach.call(n.querySelectorAll('*'), function (e) {
+          if (e.shadowRoot) walk(e.shadowRoot);
+          if (e.tagName === 'STYLE' || e.tagName === 'SCRIPT') return;
+          var own = e.tagName === 'IMG' || e.tagName === 'BUTTON' || [].some.call(e.childNodes, function (t) { return t.nodeType === 3 && t.textContent.trim(); });
+          if (!own) return;
+          var q = e.getBoundingClientRect(), c = getComputedStyle(e);
+          if (q.width < 3 || q.height < 3 || c.visibility === 'hidden' || c.position === 'fixed' || q.bottom > box.bottom + 2 || q.top < box.top - 2) return;
+          bottom = Math.max(bottom, q.bottom);
+        });
+      })(root);
+      return bottom;
+    }
     function topOf(root) {
       var top = Infinity;
       [].forEach.call(root.querySelectorAll('img,a,button,h1,h2,h3,p,span'), function (e) {
@@ -306,6 +321,8 @@
         if (s.adkShopPad === undefined) s.adkShopPad = s.style.paddingBottom;
         s.style.setProperty('padding-bottom', s.adkShopPad);
         var r = s.getBoundingClientRect(), b = bottomOf(last.shadowRoot);
+        // 상품이 없는 목록은 위젯 안에 잴 글자가 없어서, 섹션 전체(안쪽 섀도 DOM 포함)에서 보이는 내용의 맨 아래를 씁니다.
+        if (b === -Infinity) b = deepBottom(s, r);
         if (b !== -Infinity && r.bottom - last.getBoundingClientRect().bottom <= 40) {
           var down = (phone.matches ? 56 : 90) - (r.bottom - b);
           if (down > 10) s.style.setProperty('padding-bottom', Math.round(parseFloat(getComputedStyle(s).paddingBottom) + down) + 'px', 'important');
