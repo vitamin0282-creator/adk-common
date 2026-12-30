@@ -363,6 +363,13 @@
     [800, 2500, 6000, 12000].forEach(function (t) { setTimeout(fit, t); });
   } };
 
+  /* 모스모스 첫 화면: 마을 그림이 넓은 화면에서도 좌우 끝까지 차고, 도는 영어 띠(MOSSMOS)가 그림 구역 밖으로 나가지 않습니다. */
+  FEATURES.mossHero = { only: ['mail69988', 'mosmos'], run: function () {
+    var st = document.createElement('style');
+    st.textContent = '.ms-hero{overflow:hidden}.ms-hero .ms-map{max-width:none}';
+    document.head.appendChild(st);
+  } };
+
   var site = location.hostname.split('.')[0];
   window.ADK_COMMON = { version: VERSION, site: site, failed: [] };
 
