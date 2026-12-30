@@ -287,6 +287,15 @@
       });
       return bottom;
     }
+    function topOf(root) {
+      var top = Infinity;
+      [].forEach.call(root.querySelectorAll('img,a,button,h1,h2,h3,p,span'), function (e) {
+        var r = e.getBoundingClientRect(), c = getComputedStyle(e);
+        if (r.width < 3 || r.height < 3 || c.visibility === 'hidden' || c.position === 'fixed') return;
+        top = Math.min(top, r.top);
+      });
+      return top;
+    }
     function fit() {
       [].forEach.call(document.querySelectorAll('[doz_type=section],.section_wrap'), function (s) {
         if (s.closest('#doz_header_wrap') || s.closest('#doz_footer_wrap')) return;
@@ -300,6 +309,12 @@
         if (b === -Infinity || r.bottom - last.getBoundingClientRect().bottom > 40) return;
         var down = (phone.matches ? 56 : 90) - (r.bottom - b);
         if (down > 10) s.style.setProperty('padding-bottom', Math.round(parseFloat(getComputedStyle(s).paddingBottom) + down) + 'px', 'important');
+        // 목록 맨 위가 상단 배너에 붙어 있으면 위도 띄웁니다(첫 화면 제외).
+        if (location.pathname.replace(/\/$/, '') === '' || hosts[0] !== last) return;
+        if (s.adkShopTop === undefined) s.adkShopTop = s.style.paddingTop;
+        s.style.setProperty('padding-top', s.adkShopTop);
+        var t = topOf(last.shadowRoot), up = (phone.matches ? 36 : 60) - (t - s.getBoundingClientRect().top);
+        if (t !== Infinity && up > 10) s.style.setProperty('padding-top', Math.round(parseFloat(getComputedStyle(s).paddingTop) + up) + 'px', 'important');
       });
     }
     fit();
