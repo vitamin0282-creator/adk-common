@@ -306,9 +306,7 @@
         if (s.adkShopPad === undefined) s.adkShopPad = s.style.paddingBottom;
         s.style.setProperty('padding-bottom', s.adkShopPad);
         var r = s.getBoundingClientRect(), b = bottomOf(last.shadowRoot);
-        // 상품이 없는 목록은 글자가 없어 못 재므로 위젯 상자의 아래를 씁니다.
-        if (b === -Infinity) b = last.getBoundingClientRect().bottom;
-        if (r.bottom - last.getBoundingClientRect().bottom <= 40) {
+        if (b !== -Infinity && r.bottom - last.getBoundingClientRect().bottom <= 40) {
           var down = (phone.matches ? 56 : 90) - (r.bottom - b);
           if (down > 10) s.style.setProperty('padding-bottom', Math.round(parseFloat(getComputedStyle(s).paddingBottom) + down) + 'px', 'important');
         }
