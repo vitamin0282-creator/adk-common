@@ -366,7 +366,11 @@
   /* 모스모스 첫 화면: 마을 그림이 넓은 화면에서도 좌우 끝까지 차고, 도는 영어 띠(MOSSMOS)가 그림 구역 밖으로 나가지 않습니다. */
   FEATURES.mossHero = { only: ['mail69988', 'mosmos'], run: function () {
     var st = document.createElement('style');
-    st.textContent = '.ms-hero{overflow:hidden}.ms-hero .ms-map{max-width:none}';
+    st.textContent = '.ms-hero{overflow:hidden}.ms-hero .ms-map{max-width:none}' +
+      /* 그림과 둥근 소개 구역 사이의 크림색 틈을 없앱니다(둥근 모서리 높이만큼 겹침). */
+      '.ms-arc{margin-top:-120px}@media (max-width:991px){.ms-arc{margin-top:-50px}}' +
+      /* 저장되지 않는 보여 주기용 일정표는 숨깁니다. */
+      '.ms-sch{display:none!important}';
     document.head.appendChild(st);
   } };
 
