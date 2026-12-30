@@ -383,7 +383,14 @@
   FEATURES.footerBand = { run: function () {
     function rgb(c) { var m = (c || '').match(/[\d.]+/g); return m ? m.map(Number) : null; }
     function lum(c) { return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; }
+    function line() {
+      // 본문 마지막 섹션의 기본 아래 여백 5px 는 푸터 위에 밝은 줄로 보여서 없앱니다.
+      var all = [].filter.call(document.querySelectorAll('.section_wrap'), function (x) { return !x.closest('#doz_header_wrap') && !x.closest('#doz_footer_wrap'); });
+      var lastSec = all[all.length - 1];
+      if (lastSec && !lastSec.style.paddingBottom && getComputedStyle(lastSec).paddingBottom === '5px') lastSec.style.setProperty('padding-bottom', '0', 'important');
+    }
     function fit() {
+      line();
       var f = document.querySelector('#doz_footer .footer-section');
       if (!f || f.adkBand) return;
       var leaf = [].filter.call(f.querySelectorAll('*'), function (e) { return !e.children.length && e.textContent.trim() && e.offsetHeight; })[0];
