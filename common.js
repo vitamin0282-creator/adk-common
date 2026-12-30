@@ -398,7 +398,8 @@
       var bg = rgb(getComputedStyle(f).backgroundColor), fg = rgb(getComputedStyle(leaf).color);
       if (!bg || !fg) return;
       if (bg.length > 3 && bg[3] === 0) bg = [255, 255, 255];
-      if (Math.abs(lum(bg) - lum(fg)) > 0.35) return;
+      // 밝은 바탕에 밝은 글자일 때만 고칩니다.
+      if (lum(bg) < 0.6 || lum(fg) < 0.6) return;
       var bar = document.querySelector('.adk-st'), to = bar ? rgb(getComputedStyle(bar).backgroundColor) : null;
       if (!to || (to.length > 3 && to[3] === 0) || Math.abs(lum(to) - lum(fg)) <= 0.35) to = lum(fg) > 0.5 ? [34, 34, 34] : [255, 255, 255];
       f.style.setProperty('background-color', 'rgb(' + to.slice(0, 3).join(',') + ')', 'important');
