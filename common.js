@@ -268,6 +268,45 @@
     if (phone.addEventListener) phone.addEventListener('change', fit);
   } };
 
+  /* 상품 목록 페이지 여백: 목록의 쪽번호가 푸터에 붙어 있으면 아래를 띄웁니다.
+   * 상품 목록은 커스텀 위젯(섀도 DOM) 안에 있어서 그 안까지 들어가 잽니다. 이미 충분히 띄운 곳은 건드리지 않습니다. */
+  FEATURES.shopGap = { run: function () {
+    if (/^\/(review|notice|qna|evnet|event|faq|shop_view|shop_cart|shop_payment)\/?$/.test(location.pathname)) return;
+    var phone = window.matchMedia('(max-width: 768px)');
+    function roots(s) {
+      return [].filter.call(s.querySelectorAll('*'), function (e) { return e.shadowRoot && e.shadowRoot.querySelector('.iw-shop-list,.iw-shop-card'); });
+    }
+    function bottomOf(root) {
+      var bottom = -Infinity;
+      [].forEach.call(root.querySelectorAll('*'), function (e) {
+        var own = e.tagName === 'IMG' || e.tagName === 'BUTTON' || [].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+        if (!own) return;
+        var r = e.getBoundingClientRect(), c = getComputedStyle(e);
+        if (r.width < 3 || r.height < 3 || c.visibility === 'hidden' || c.position === 'fixed') return;
+        bottom = Math.max(bottom, r.bottom);
+      });
+      return bottom;
+    }
+    function fit() {
+      [].forEach.call(document.querySelectorAll('[doz_type=section],.section_wrap'), function (s) {
+        if (s.closest('#doz_header_wrap') || s.closest('#doz_footer_wrap')) return;
+        var hosts = roots(s);
+        if (!hosts.length) return;
+        // 목록 아래에 다른 내용이 이어지는 섹션(첫 화면 등)은 그대로 둡니다.
+        var last = hosts[hosts.length - 1];
+        if (s.adkShopPad === undefined) s.adkShopPad = s.style.paddingBottom;
+        s.style.setProperty('padding-bottom', s.adkShopPad);
+        var r = s.getBoundingClientRect(), b = bottomOf(last.shadowRoot);
+        if (b === -Infinity || r.bottom - last.getBoundingClientRect().bottom > 40) return;
+        var down = (phone.matches ? 56 : 90) - (r.bottom - b);
+        if (down > 10) s.style.setProperty('padding-bottom', Math.round(parseFloat(getComputedStyle(s).paddingBottom) + down) + 'px', 'important');
+      });
+    }
+    fit();
+    [600, 1500, 3500].forEach(function (t) { setTimeout(fit, t); });
+    if (phone.addEventListener) phone.addEventListener('change', fit);
+  } };
+
   /* 파트너 샘플 사이트(adkorea.best)의 "애드코리아 샘플사이트" 띠: 화면 맨 아래에 고정되어 회사 안내와 아래쪽 버튼을 가립니다.
    * 띠는 그대로 두고, 띠 높이만큼 페이지 아래를 비우고 떠 있는 버튼을 위로 올립니다. 띠가 없는 사이트에서는 아무 일도 하지 않습니다. */
   FEATURES.sampleBar = { run: function () {
