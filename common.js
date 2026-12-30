@@ -306,14 +306,18 @@
         if (s.adkShopPad === undefined) s.adkShopPad = s.style.paddingBottom;
         s.style.setProperty('padding-bottom', s.adkShopPad);
         var r = s.getBoundingClientRect(), b = bottomOf(last.shadowRoot);
-        if (b === -Infinity || r.bottom - last.getBoundingClientRect().bottom > 40) return;
-        var down = (phone.matches ? 56 : 90) - (r.bottom - b);
-        if (down > 10) s.style.setProperty('padding-bottom', Math.round(parseFloat(getComputedStyle(s).paddingBottom) + down) + 'px', 'important');
-        // 목록 맨 위가 상단 배너에 붙어 있으면 위도 띄웁니다(첫 화면 제외).
-        if (location.pathname.replace(/\/$/, '') === '' || hosts[0] !== last) return;
+        if (b !== -Infinity && r.bottom - last.getBoundingClientRect().bottom <= 40) {
+          var down = (phone.matches ? 56 : 90) - (r.bottom - b);
+          if (down > 10) s.style.setProperty('padding-bottom', Math.round(parseFloat(getComputedStyle(s).paddingBottom) + down) + 'px', 'important');
+        }
+        // 목록 맨 위가 상단 배너에 붙어 있으면 위도 띄웁니다(첫 화면 제외). 목록 위에 다른 내용이 있는 섹션은 그대로 둡니다.
+        if (location.pathname.replace(/\/$/, '') === '') return;
+        var first = hosts[0];
         if (s.adkShopTop === undefined) s.adkShopTop = s.style.paddingTop;
         s.style.setProperty('padding-top', s.adkShopTop);
-        var t = topOf(last.shadowRoot), up = (phone.matches ? 36 : 60) - (t - s.getBoundingClientRect().top);
+        var st = s.getBoundingClientRect().top;
+        if (first.getBoundingClientRect().top - st > 40) return;
+        var t = topOf(first.shadowRoot), up = (phone.matches ? 36 : 60) - (t - st);
         if (t !== Infinity && up > 10) s.style.setProperty('padding-top', Math.round(parseFloat(getComputedStyle(s).paddingTop) + up) + 'px', 'important');
       });
     }
@@ -372,6 +376,29 @@
       /* 저장되지 않는 보여 주기용 일정표는 숨깁니다. */
       '.ms-sch{display:none!important}';
     document.head.appendChild(st);
+  } };
+
+  /* 아임웹 기본 푸터(대표자 이메일, 호스팅 제공자 줄): 바탕과 글자가 둘 다 밝아서 흰 띠처럼 보이고 글자가 안 보이는 사이트가 있습니다.
+   * 그럴 때만 바탕을 아래 회사 안내 띠(또는 글자와 반대되는 색)에 맞춥니다. 글자가 보이는 사이트는 건드리지 않습니다. */
+  FEATURES.footerBand = { run: function () {
+    function rgb(c) { var m = (c || '').match(/[\d.]+/g); return m ? m.map(Number) : null; }
+    function lum(c) { return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; }
+    function fit() {
+      var f = document.querySelector('#doz_footer .footer-section');
+      if (!f || f.adkBand) return;
+      var leaf = [].filter.call(f.querySelectorAll('*'), function (e) { return !e.children.length && e.textContent.trim() && e.offsetHeight; })[0];
+      if (!leaf) return;
+      var bg = rgb(getComputedStyle(f).backgroundColor), fg = rgb(getComputedStyle(leaf).color);
+      if (!bg || !fg) return;
+      if (bg.length > 3 && bg[3] === 0) bg = [255, 255, 255];
+      if (Math.abs(lum(bg) - lum(fg)) > 0.35) return;
+      var bar = document.querySelector('.adk-st'), to = bar ? rgb(getComputedStyle(bar).backgroundColor) : null;
+      if (!to || (to.length > 3 && to[3] === 0) || Math.abs(lum(to) - lum(fg)) <= 0.35) to = lum(fg) > 0.5 ? [34, 34, 34] : [255, 255, 255];
+      f.style.setProperty('background-color', 'rgb(' + to.slice(0, 3).join(',') + ')', 'important');
+      f.adkBand = 1;
+    }
+    fit();
+    [800, 2500].forEach(function (t) { setTimeout(fit, t); });
   } };
 
   var site = location.hostname.split('.')[0];
